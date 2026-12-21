@@ -1,0 +1,7 @@
+# Local resumes, contact details and drafts
+private/
+
+# Local credentials
+.env
+.env.*
+!.env.example
