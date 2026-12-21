@@ -16,15 +16,32 @@ is the case directory name. Keep definitions in the case glossaries.
    ADR, cite its number, identify the conflict, and explain why the decision
    merits reconsideration.
 
-## Use and define terms
+## Check terms
 
-- Use the relevant case's vocabulary in issues, proposals, and test names.
-  When the same word has different meanings across cases, name the case
-  alongside the term.
-- Check existing definitions before adding a term. When the first term for
-  a case is agreed, use `domain-modeling` to create its glossary following
-  the [glossary format](../../.agents/skills/domain-modeling/GLOSSARY-FORMAT.md).
-  Add subsequent terms to that file.
+Use the case's vocabulary in issues, proposals, and tests. Run this check
+before adding, renaming, or redefining a term. Also run it whenever you
+notice ambiguity while reading or using an existing term.
+
+1. Identify what the term refers to in the current case. Find a concrete
+   example in the conversation, specifications, tests, or code when available.
+2. Read the entries in the case glossary and the related glossaries linked
+   from the map. Compare names, aliases, definitions, and actual usage.
+   Look for different names for the same concept, the same name for different
+   concepts, and definitions that overlap only in some situations.
+3. Test the distinction with an example. Could one term apply while the other
+   does not? If the answer depends on the case, name the case explicitly.
+   Preserve intentional differences between cases.
+4. If the meaning is still unclear or usage conflicts with a definition,
+   tell the user immediately in Russian. Identify the terms and their source
+   cases, show the competing meanings with one example, and ask one focused
+   question. Wait for the answer before changing the affected entries or
+   relying on a disputed meaning.
+
+If an existing term already covers the concept in this case, reuse it.
+For a distinct concept, use `domain-modeling` to record the agreed meaning
+in the case glossary using the [glossary format](../../.agents/skills/domain-modeling/GLOSSARY-FORMAT.md).
+Create the glossary with the first agreed term. Verify that the definition
+makes clear which examples it covers and how it differs from nearby terms.
 
 ## Maintain the map
 

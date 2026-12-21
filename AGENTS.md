@@ -56,5 +56,9 @@ When classifying an issue or changing its triage label, use
 
 Before exploring the codebase or proposing changes, read the
 [domain documentation rules](docs/agents/domain.md) and follow the glossary
-map to the relevant cases. Use the same rules when changing terms, moving
-case folders, or updating the map.
+map to the relevant cases. Use the same rules when moving case folders or
+updating the map.
+
+Before adding or revising a glossary entry, or whenever an existing term
+is ambiguous, [check its meaning and usage](docs/agents/domain.md#check-terms)
+and ask the user about unresolved distinctions before writing.
