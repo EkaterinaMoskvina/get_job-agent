@@ -1,5 +1,8 @@
 # Project instructions
 
+This repository is for building an agent that finds relevant job openings
+and tailors a candidate's resume to each opening using their actual experience.
+
 ## Language and audience
 
 - Communicate with the user in Russian and use the informal singular form of address.
@@ -8,12 +11,36 @@
 - Write project documentation in English, including this file, the README,
   specifications, issue descriptions, case glossaries, and architecture decision records.
   When discussing an English document with the user, summarize it in Russian.
-- Write primarily for coding agents. State when each procedure applies, list the
-  actions in order, and describe how to verify the result. Use exact paths,
-  commands, and identifiers. Link to the authoritative instructions instead of
-  duplicating them.
+
+## Writing for agents
+
+Write project documentation primarily for coding agents. Give steps in execution
+order, use exact paths and commands, and state how to verify the result.
+
+Before creating or editing any document that agents use, read and apply
+[writing-for-agents](.agents/skills/writing-for-agents/SKILL.md).
+This includes `AGENTS.md`, shared and case-specific documentation, and
+project copies of skills under `.agents/skills/`, including their reference files.
+
+For skill changes, also apply [skill mechanics](.agents/skills/writing-for-agents/SKILL-MECHANICS.md).
+After editing, verify that each instruction says when it applies and that
+relative links resolve from the file containing them.
+
+## Repository layout
+
+- **Shared across cases.** Keep project-wide instructions in `AGENTS.md`,
+  reusable skills in [.agents/skills/](.agents/skills/), and shared workflows
+  in [docs/agents/](docs/agents/). Record project-wide architecture decisions
+  in `docs/adr/`. The root [glossary map](GLOSSARY-MAP.md) indexes case
+  glossaries and describes how cases relate.
+- **Specific to one case.** Keep the case's implementation, tests, and local
+  guidance in `cases/<case>/`. Its `GLOSSARY.md` defines terms for that case.
+  Its `docs/adr/` holds decisions that apply only to that case.
 
 ## Agent skills
+
+When using a project skill, read its `.agents/skills/<skill>/SKILL.md`.
+Use the following guides for repository-specific workflows.
 
 ### Issue tracker
 
@@ -27,7 +54,7 @@ When classifying an issue or changing its triage label, use
 
 ### Domain docs
 
-Before exploring the codebase or proposing changes, use the
-[glossary map](GLOSSARY-MAP.md) to find each relevant case glossary.
-Follow [the domain documentation rules](docs/agents/domain.md) when
-reading architecture decisions or changing terms, case folders, or map entries.
+Before exploring the codebase or proposing changes, read the
+[domain documentation rules](docs/agents/domain.md) and follow the glossary
+map to the relevant cases. Use the same rules when changing terms, moving
+case folders, or updating the map.
