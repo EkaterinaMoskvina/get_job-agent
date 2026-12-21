@@ -22,22 +22,28 @@ Use the case's vocabulary in issues, proposals, and tests. Run this check
 before adding, renaming, or redefining a term. Also run it whenever you
 notice ambiguity while reading or using an existing term.
 
-1. Identify what the term refers to in the current case. Find a concrete
-   example in the conversation, specifications, tests, or code when available.
+1. Identify the case and what the term denotes there. Look for examples in
+   the conversation, specifications, tests, or code. For each example,
+   distinguish the concept from the action, actor, or stage of work.
 2. Read the entries in the case glossary and the related glossaries linked
    from the map. Compare names, aliases, definitions, and actual usage.
    Look for different names for the same concept, the same name for different
    concepts, and definitions that overlap only in some situations.
-3. Test the distinction with an example. Could one term apply while the other
-   does not? If the answer depends on the case, name the case explicitly.
-   Preserve intentional differences between cases.
-4. If the meaning is still unclear or usage conflicts with a definition,
+3. Check whether the same definition fits each use without changing what
+   qualifies as an instance of the concept. Different examples alone do
+   not imply different meanings. For example, an agent can find a vacancy
+   and a candidate can save it. Both uses can refer to the same job opening.
+   Reuse the term when its meaning holds across those uses.
+4. If two meanings seem possible, hold the situation fixed. Would the same
+   item qualify under one definition but fail the other? Identify the
+   criterion that changes the answer. Preserve agreed differences between
+   cases by naming the relevant case.
+5. If the meaning is still unclear or usage conflicts with a definition,
    tell the user immediately in Russian. Identify the terms and their source
    cases, show the competing meanings with one example, and ask one focused
    question. Wait for the answer before changing the affected entries or
    relying on a disputed meaning.
 
-If an existing term already covers the concept in this case, reuse it.
 For a distinct concept, use `domain-modeling` to record the agreed meaning
 in the case glossary using the [glossary format](../../.agents/skills/domain-modeling/GLOSSARY-FORMAT.md).
 Create the glossary with the first agreed term. Verify that the definition
