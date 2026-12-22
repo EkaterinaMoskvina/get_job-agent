@@ -63,13 +63,10 @@ Use the following guides for repository-specific workflows.
 
 ### Product decisions
 
-Apply [product-discovery](.agents/skills/product-discovery/SKILL.md) when
-designing or changing features, setting priorities, planning experiments,
-deciding what to launch or retire, or reviewing outcomes. Start before
-choosing a solution or drafting a specification. Follow the
-[product workflow](docs/agents/product-discovery.md) for case history and
-handoffs. Routine technical work that preserves agreed behavior can proceed
-without discovery.
+Before choosing a feature or drafting its specification, apply
+[product-discovery](.agents/skills/product-discovery/SKILL.md). Use it for
+product changes, priorities, experiments, launch, outcome reviews and retirement.
+Skip routine engineering that preserves agreed behavior.
 
 ### Issue tracker
 

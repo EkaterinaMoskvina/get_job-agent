@@ -1,98 +1,87 @@
 # Product Kata
 
-Use the steps that inform the current decision. For deep analysis, cover all
-five, marking future work as planned. Revisit earlier steps when evidence
-changes. A plan for a measurement is distinct from an observed result.
+Use the stages relevant to the decision. For deep analysis, cover each stage
+as observed, proposed or blocked. Keep future checks distinct from results.
 
-## 1. Set direction and establish a baseline
+## 1. Set direction
 
-- Identify the affected group, frequency of the problem and cost per occurrence.
-  Estimate the burden for that group using observed time, money or lost
-  opportunities. State assumptions and uncertainty. Avoid extrapolating to
-  everyone. If data is missing, describe how to collect a baseline.
-- Choose a lens when useful. AARRR covers acquisition, activation (first
-  value), retention, referral and revenue. HEART covers happiness, engagement,
-  adoption, retention and task success. Choose only the relevant dimensions.
-- Define a leading measure for the option and a lagging outcome for the
-  initiative. Pair the target with a guardrail that would reveal harmful
-  optimization. For each measure identify the event, population, unit or
-  denominator, observation window, data source, baseline and decision threshold.
-  Mark missing values unknown. Label proposed thresholds until agreed.
-- State the option in one sentence. For a defined group facing a specific
-  problem, describe the current situation and the leading measure expected
-  to move without breaching the guardrail.
+Estimate the burden for the affected group from frequency and cost per
+occurrence. State population, time, money or lost opportunity, assumptions
+and uncertainty. Apply a measurement lens only when useful.
 
-Example for vacancy screening. Compare median minutes to review a comparable
-batch of openings. Track later invitations to suitable interviews over an
-agreed window. Audit the share of genuinely suitable openings missed, using
-an independently reviewed sample that includes rejected openings. Reviewing
-only selected openings hides false negatives.
+- **AARRR** tracks acquisition, activation (first value), retention, referral and revenue.
+- **HEART** covers happiness, engagement, adoption, retention and task success.
 
-## 2. Establish the problem
+Select a leading indicator for the option, a lagging outcome for the initiative
+and a guardrail that detects harm if the target improves. Specify the event,
+eligible group, unit or denominator, source, window, baseline and decision
+threshold. Label proposed thresholds and give a collection method for missing data.
 
-Observe a recent attempt from trigger to outcome. Trace each step with people
-who use, design and build the workflow. Use quantitative evidence to locate
-friction and open questions to explore why it happens. Ask what prompted the
-request, why the current workaround fails and why that matters. Stop once
-the underlying need is clear.
+Finish with an option statement linking the affected group, problem, starting
+point, expected change and acceptable harm limit.
 
-Write a solution-free job story using “When [context], I want [goal], so I
-can [benefit].” Check the suspected cause with a manual walkthrough or a small
-sample of real behavior. Identify competing explanations. A request to rank
-vacancies might reflect duplicate listings, unclear criteria or too many
-irrelevant results. Each calls for a different test.
+## 2. Establish the cause
 
-## 3. Test the riskiest assumption cheaply
+Trace a recent attempt from trigger to outcome with users, designers and
+engineers. Locate friction in data and ask open questions about the observed
+behavior. Find out what prompted the request, why the workaround fails and
+why that matters. Express the need without naming a solution.
 
-Specify what observation would change the decision before building anything.
+> When [context], I want [goal], so I can [benefit].
 
-| Uncertainty | Smallest useful test |
+Check a competing explanation against a walkthrough or small sample. A request
+for ranking may reflect duplicate listings or unclear selection criteria.
+Identify which observation distinguishes the causes, or leave the cause open.
+
+## 3. Design the smallest informative test
+
+Pick the assumption most likely to reverse the choice. Specify the result
+that would change the next action before building.
+
+| Question | Test |
 | --- | --- |
-| A well-understood change | Check the behavior directly and measure its effect. |
-| Demand for an idea | Show a sketch or prototype. Seek a voluntary commitment of time or effort, such as trying it on the next search. |
-| How people complete a task | Run a concierge test. Perform the work manually with the user's knowledge and observe corrections. |
-| Behavior in a realistic workflow | Use a short Wizard of Oz simulation with manual steps, informed participation and clear data boundaries. |
-| Relative performance of two credible options | Consider an A/B test only with a clear direction, adequate traffic and a defensible comparison. For one person, try comparable tasks and describe the limitations. |
+| Does a familiar change work? | Check behavior directly and measure the effect. |
+| Is there demand? | Show a concept or prototype. Seek a voluntary commitment such as trying it on the next search. |
+| How do users do the task? | Provide a manual concierge service with their knowledge. Observe corrections. |
+| Will the workflow fit real behavior? | Run a short Wizard of Oz simulation with manual steps, informed participation and clear data boundaries. |
+| Which credible option performs better? | Use an A/B test only with a clear direction, adequate traffic and a defensible comparison. For one user, compare similar tasks and report limitations. |
 
-For a capability outside the core product, compare building, partnering and
-buying. Try the workflow with users before committing to a vendor. Include
-internal users where relevant.
+For a noncore capability, compare building, partnering and buying. Test the
+workflow with users, including internal staff where relevant, before purchase.
 
-Specify the sample, comparison, end date, success and stop criteria, owner,
-and what participants will be told when the test ends. If a date or threshold
-is unknown, identify who will resolve it before launch. Discard experimental
-code unless its production use has been separately justified and agreed.
+Fix the comparison, sample, owner, end date, success and stop criteria, and
+how participants will learn the test has ended. Identify who must resolve
+missing criteria before launch. Treat prototype code as disposable unless
+production use is justified and agreed separately.
 
 ## 4. Scope the first release
 
-Write a short North Star summary of the problem, vision, intended outcomes
-and conditions for success. Map the steps from user intent through completion.
-Pick the smallest complete journey that delivers credible value. Weigh the
-cost of delay against effort, user harm and lost alternatives. Spell out what
-is excluded and which quality, privacy and accuracy checks must pass.
+Summarize the problem, vision, intended outcomes and success conditions on
+one page. Map the journey from intent to completion. Choose the smallest
+complete path, weighing cost of delay against effort, user harm and lost
+alternatives. State exclusions, quality, privacy and accuracy checks, rollback
+path and capacity for iteration.
 
-Before release, agree on the decision thresholds and rollback path. Test that
-events or manual logs can capture the baseline, exposure, adoption, outcome
-and guardrail from day one. Use a sample observation to check the calculation.
-Leave readiness open when a required measure cannot be observed.
+Verify day-one measurement using a sample observation. Check eligibility,
+exposure, adoption, outcomes and guardrails. Flag readiness as unresolved if
+a required measure cannot be observed. Agree on a review owner and a check
+2–4 weeks after release, with later follow-up for slower outcomes.
 
-## 5. Review the outcome
+## 5. Review outcomes
 
-Plan a review 2–4 weeks after release, with an owner and time for iteration.
-Use a later follow-up for slower outcomes. If the release date is unknown,
-keep the review relative to it. A review plan is not a scheduled reminder.
+1. Report adoption among eligible users or events. Compare outcomes among
+   adopters to the baseline for the same window and unit. Show counts and
+   denominators. Flag small samples, self-selection and market changes.
+2. Apply the agreed thresholds directly. Report any guardrail breach with
+   its observed value, limit and implication even if the primary metric improves.
+   Revisit an agreed limit only on request or if evidence challenges its
+   applicability. Missing data leaves a result unknown.
+3. Recommend keeping, adapting, retesting, rolling back or retiring. For
+   removal, account for affected users, alternatives and migration risk.
+   State the next observation and review point. A recommendation alone
+   authorizes no change.
 
-Measure adoption among eligible users, then outcomes among those who tried
-the feature. Compare with the baseline and guardrail, report sample sizes,
-and check for selection effects or changes in the market. Separate missing
-data from a negative result. Do not infer causation from a small comparison.
-
-Apply agreed decision rules as written. If a guardrail fails, report the
-breach even when the target improves. Give the observed value, limit and
-implication for the current version. Revisit a limit only if the user
-requests a change or new evidence calls its applicability into question.
-Keep that assessment separate from permission to roll back a release.
-
-Recommend keeping, changing, testing again, rolling back or retiring the feature.
-Record the evidence, user decision and next check. Keep delivery status separate
-from whether the original problem improved.
+For vacancy screening, measure time per comparable batch, then track suitable
+interview invitations. Audit rejected openings too. Divide missed suitable
+openings by all suitable openings in an independently reviewed sample.
+A speed gain alone cannot establish that the screening worked.

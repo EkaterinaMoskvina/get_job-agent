@@ -1,32 +1,26 @@
-# Product decision checklist
+# Decision checks
 
-Use the questions relevant to the decision. Reuse answers from the case record.
-Report gaps that change the next step. Avoid sending the full list as an interview.
+Run only the relevant group. Answer from evidence already available. Surface
+only gaps that could change the decision, each with a next check.
 
-## Before investment
+## Before investment or handoff
 
-1. **Direction.** Which goal does this serve, who is affected, and how much
-   does the problem cost in time, money or lost opportunities?
-2. **Evidence.** Which claims are observations, hypotheses or intuition?
-   Which unknown could change the decision?
-3. **Cause.** What supports the proposed root cause? Can the problem be
-   described without naming the requested feature?
-4. **Measures.** What are the baseline, leading indicator, lagging outcome
-   and paired guardrail? What threshold and time window would change the decision?
-5. **Learning.** What is the cheapest credible test before production work?
-   What evidence would cause us to stop?
+1. Which goal, affected group and cost in time, money or opportunities justify action?
+2. Which claim rests on observation, which on intuition, and which unknown could reverse the choice?
+3. Can we describe the need without naming the feature? What supports the suspected cause?
+4. Which baseline, leading indicator, lagging outcome and guardrail apply? Are the window and thresholds agreed?
+5. What is the cheapest credible test? Which result would stop investment?
 
-## At launch and review
+## At launch or review
 
-6. **Measurement.** Can we observe success and harm from day one? Who will
-   review the outcome and make time for iteration?
-7. **Commitments.** Have experiments and Alpha work stayed out of sales promises?
-8. **Removal.** Which features, reports or bets should be retired or reversed
-   based on the evidence?
-9. **Contact.** What did the team learn from direct observation of users this
-   month? What remains unobserved?
-10. **Leadership.** This week, did we dictate the answer, accept an order
-    uncritically or substitute a deadline for the outcome?
+6. Can we observe success and harm from day one? Who has time to review and iterate?
+7. Are sales promises limited to late Beta and general availability?
+8. Which bets, reports or features should we change, roll back or retire given the evidence?
 
-Finish with the decision or open question, the evidence behind it and the
-next check. Keep unverified assumptions visible.
+## When reviewing team practice
+
+9. What did direct observation of users teach the team this month?
+10. This week, did the team dictate solutions, take orders uncritically or prioritize dates over impact?
+
+For each unmet condition, distinguish a blocker from uncertainty that can
+be investigated while other work proceeds.

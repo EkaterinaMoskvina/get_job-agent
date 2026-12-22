@@ -1,50 +1,48 @@
-# Five mental models for product decisions
+# Diagnose the assumption
 
-Adapted from the user's working guide based on Melissa Perri's *Escaping the Build Trap*.
+Use the relevant lens below. Finish with one assumption that could reverse
+the decision and an observation that would challenge it.
 
-## 1. Trace the value exchange
+## 1. Value exchange
 
-Describe the chain from a delivered change (output), through a user's action,
-to a benefit for that user and a sustainable return for the owner (outcomes).
-A release count measures effort. A saved search has value when it helps someone
-find relevant openings with less effort. Ask who benefits, how often, and at
-what cost. Include maintenance, added complexity and the opportunity forgone.
-A feature with no benefit can have negative value. This is the build trap.
+Trace the output to a change in user behavior, the problem it solves and
+the return to the owner. Count maintenance, friction and displaced work.
+A saved-search feature is an output. Finding suitable openings sooner is an
+outcome. Counting releases as value creates the build trap.
 
-## 2. Separate what can change from what must be learned
+## 2. Control
 
-External conditions include hiring demand, platform policies and employer response.
-Observe and adapt to them. Internal constraints include workflow, incentives,
-review steps and instrumentation. Find a change the team controls that can test
-an assumption. Remove avoidable delay while preserving necessary safeguards.
+Separate external conditions (hiring demand, platform policies, employer
+response) from internal choices (workflow, review, incentives, measurement).
+Observe changes outside the team's control. Choose a controllable lever
+and a test that can distinguish its effects from market changes.
 
-## 3. Distinguish product, service and project
+## 3. Product, service or project
 
-A product provides repeatable value. A service relies on human effort.
-A project is a time-bound effort to deliver a change. Test an uncertain workflow
-manually as a service, then automate repeated steps whose value is demonstrated.
-Check the entire experience, including support and exceptions after automation.
+Identify what delivers value repeatedly (product), what depends on human
+effort (service) and what ends at delivery (project). Test uncertain work
+manually. Automate only steps with demonstrated value and check what happens
+to support and exceptions.
 
-## 4. Identify what drives the request
+## 4. Source of demand
 
-| Driver | Failure to watch for | Question |
+| Driver | Risk | Test |
 | --- | --- | --- |
-| Sales | A promise to one account consumes the roadmap | Who else has this recurring problem? |
-| Vision | One person's intuition determines investment | What observation would disprove the idea? |
-| Technology | Novelty substitutes for demand | What could the user achieve without this technology? |
-| Product | Evidence links a user problem to an owner goal | What result would justify the next investment? |
+| Sales | One customer's promise absorbs capacity | Who else has this recurring problem? |
+| Vision | One person's intuition determines investment | What observation would disprove it? |
+| Technology | Novelty substitutes for demand | Could users succeed without the technology? |
+| Product | Evidence becomes stale | Does current behavior still support the expected return? |
 
-Use these as diagnostic lenses. A strong opinion or contractual request can be
-evidence of a constraint without proving demand for a particular solution.
+A commitment can constrain the decision without proving demand.
 
-## 5. Sort knowledge by uncertainty
+## 5. Knowledge matrix
 
-| Knowledge | Treatment |
+| Category | Action |
 | --- | --- |
-| Known knowns | Cite the source, date and scope of observations. Verify claimed requirements. |
-| Known unknowns | Rank questions by their ability to reverse the decision. Test the most consequential one first. |
-| Unknown knowns | Make tacit experience or intuition explicit as a hypothesis. Look for counterexamples. |
-| Unknown unknowns | Look for surprises in open interviews, exceptions, abandoned steps and anomalous data. Record discoveries as they emerge. |
+| Known knowns | Cite dated observations and their scope. Verify claimed requirements. |
+| Known unknowns | Rank unanswered questions by their power to change the decision. |
+| Unknown knowns | Turn tacit experience into a prediction and seek counterexamples. |
+| Unknown unknowns | Look for surprises in open interviews, abandoned steps and anomalous data. Record what emerges. |
 
-Distinguish a user's stated preference from a prediction about future behavior.
-Record the preference faithfully and test the prediction separately.
+A stated preference is evidence of that preference. Test predictions about
+future behavior separately.

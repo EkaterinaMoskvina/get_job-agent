@@ -1,71 +1,63 @@
 # Product record for [case name]
 
-Use this template for `cases/<case>/PRODUCT.md`. Follow the project workflow
-in `docs/agents/product-discovery.md`. Replace prompts with evidence, remove
-these instructions and omit irrelevant sections. Mark a material unknown with
-the next way to learn it. Keep the dated history when updating the summary.
+Remove these instructions and unused prompts. For a light decision, keep the
+problem, intended benefit, check and dated decision. For larger decisions,
+use the relevant sections below. Mark material gaps with a next check.
 
-## Product vision and strategic intent
+## Current position
 
-- **Vision** — whose experience should change and how?
-- **Strategic intent** — which measurable goal does this support?
-- **Current decision** — proposed or agreed, with a reference to the latest entry.
+- **Vision and strategic intent** — desired change for the user and measurable owner goal.
+- **Current decision** — ID, status and reference to the latest history entry.
+- **Open risk** — what could reverse the decision, who will check and when?
 
-## User problem and value exchange
+## Problem and value exchange
 
-- **Situation** — who experiences the problem, how often and at what cost?
 - **Job story** — When [context], I want [goal], so I can [benefit].
-- **Current approach** — how is the task handled today? What indicates the cause?
-- **Value** — expected user benefit, owner benefit and cost of maintaining the change.
+- **Evidence** — current workaround, frequency, cost and suspected cause.
+- **Value** — benefits to each party and ongoing cost.
 
 ## Knowledge matrix
 
-| Evidence type | Finding and source or date | Uncertainty and next check |
+| Type | Finding, source and date | Uncertainty and next check |
 | --- | --- | --- |
 | Observed fact | | |
 | Open question | | |
-| Experience or intuition | | |
-| Surprise or possible blind spot | | |
+| Intuition | | |
+| Surprise or blind spot | | |
 
 ## Metrics
 
-| Role | Event, group, unit or denominator | Source and window | Baseline | Target or limit | Observed result |
+| Role | Event, group, unit or denominator | Source and window | Baseline | Threshold and agreement status | Result and date |
 | --- | --- | --- | --- | --- | --- |
 | Leading | | | | | |
 | Lagging | | | | | |
 | Guardrail | | | | | |
 
-## Hypotheses
+## Hypotheses and alternatives
 
-For each hypothesis record an ID, prediction, evidence that would contradict
-it, status and related experiment IDs. Retain rejected hypotheses.
-
-## Alternatives
-
-Compare the existing approach and candidate options on the same criteria.
-Include expected impact, uncertainty, costs, risks, reversibility and the
-reason to choose or reject each.
+- **H1** — prediction, disconfirming evidence, status and experiment IDs.
+- Compare the current approach and alternatives by benefit, cost, risk and
+  reversibility. Explain the selection or rejection of each option.
 
 ## Experiments
 
-For each test record its ID, hypothesis ID, status, method, comparison,
-sample, owner, end date, decision rule and stop conditions. Separate the plan
-from dated observations, limitations and the conclusion.
+- **E1 plan** — hypothesis ID, status, comparison, method, sample, owner,
+  end date, success and stop criteria, participant follow-up.
+- **E1 observation** — date, results, limitations and conclusion.
 
 ## First release
 
-Describe the smallest complete user journey, scope exclusions, quality checks,
-measurement readiness, rollback path and review owner. Link relevant work.
+Record scope, exclusions, quality checks, measurement readiness, rollback,
+review owner and links to agreed work.
 
 ## Decision history
 
-Append an entry for each decision or revision. Preserve earlier entries.
+| ID and date | Proposal or confirmed decision | Evidence, assumptions and rationale | Supersedes | Next check |
+| --- | --- | --- | --- | --- |
+| D1 | | | | |
 
-| Date | Decision and status | Evidence or hypothesis IDs | Rationale and alternatives | Supersedes | Next check |
-| --- | --- | --- | --- | --- | --- |
+## Post-release reviews
 
-## Post-release review
-
-Append each review with the release and review dates, adoption among eligible
-users, results among adopters, comparison to baseline and guardrail, limitations,
-and the next decision. Keep unmeasured outcomes open.
+For each review include release and review dates, adoption with denominator,
+outcomes among adopters, comparison to baseline and guardrail, limitations,
+and the next decision ID. Keep unmeasured outcomes open.
