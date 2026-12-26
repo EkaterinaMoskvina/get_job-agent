@@ -113,7 +113,22 @@ dd { margin-top: .3rem; }
 .evidence li:target { background: #fff0bf; color: var(--ink); }
 .draft .button, .review .actions { margin-top: 1rem; }
 .review, .receipt { scroll-margin-block: 2rem; }
+#review-notice { scroll-margin-block: 2rem; background: #fff8ea; border-color: #efcf97; }
+.review:target, .receipt:target { border-color: var(--blue); }
 .review .heading strong { color: var(--blue); }
+.edited { margin-block: .75rem; color: var(--muted); font-size: .94rem; }
+.editor { display: grid; gap: 1.3rem; }
+.editor strong { color: var(--blue); }
+.editor label { font-weight: 600; }
+.editor textarea {
+  display: block;
+  width: 100%;
+  margin-top: .5rem;
+  font-weight: 400;
+  color: var(--ink);
+  resize: vertical;
+}
+.editor > p { color: var(--muted); }
 .review > p, .receipt > p:not(.employer), .receipt time { color: var(--muted); }
 .review .materials, .receipt .materials {
   margin-block: 1.4rem;

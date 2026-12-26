@@ -5,7 +5,7 @@ from pathlib import Path
 from uuid import UUID
 
 import psycopg
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -80,21 +80,44 @@ def create_app(
             })
         return RedirectResponse(f"/#draft-{opening_id}", status_code=303)
 
-    def review_result(opening_id: str | None, version: int):
-        anchor = f"#review-{opening_id}-{version}" if opening_id else ""
-        return RedirectResponse(f"/telegram{anchor}", status_code=303)
+    def review_result(draft_id: UUID, opening_id: str | None, version: int):
+        if not opening_id:
+            return RedirectResponse(f"/telegram?unavailable={draft_id}#review-notice", status_code=303)
+        return RedirectResponse(f"/telegram#review-{opening_id}-{version}", status_code=303)
+
+    @app.get("/drafts/{draft_id}/{version}/edit")
+    def edit(request: Request, draft_id: UUID, version: int):
+        with connect() as conn:
+            draft = application.lock_current(conn, draft_id, version)
+            if not draft:
+                return review_result(draft_id, None, version)
+            opening = search.find_opening(conn, draft.opening_id)
+        return templates.TemplateResponse(request, "edit.html", {
+            "opening": opening,
+            "draft": draft,
+        })
+
+    @app.post("/drafts/{draft_id}/{version}/edit")
+    def save_edit(
+        draft_id: UUID, version: int, resume: str = Form(), cover_letter: str = Form()
+    ):
+        with connect() as conn:
+            opening_id = application.revise(conn, draft_id, version, resume, cover_letter)
+            if opening_id:
+                channel(conn, messages.Message("review", opening_id, version + 1))
+        return review_result(draft_id, opening_id, version + 1)
 
     @app.post("/drafts/{draft_id}/{version}/reject")
     def reject(draft_id: UUID, version: int):
         with connect() as conn:
             opening_id = application.reject(conn, draft_id, version)
-        return review_result(opening_id, version)
+        return review_result(draft_id, opening_id, version)
 
     @app.post("/drafts/{draft_id}/{version}/approve")
     def approve(draft_id: UUID, version: int):
         with connect() as conn:
             opening_id = application.approve(conn, draft_id, version, clock, deliver)
-        return review_result(opening_id, version)
+        return review_result(draft_id, opening_id, version)
 
     @app.post("/search")
     def start_search():
@@ -104,18 +127,24 @@ def create_app(
         return RedirectResponse("/", status_code=303)
 
     @app.get("/telegram")
-    def telegram(request: Request):
+    def telegram(request: Request, unavailable: UUID | None = None):
         with connect() as conn:
+            # Keep messages and their version links consistent during concurrent edits.
+            conn.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
             inbox = messages.inbox(conn)
             items = search.openings(conn)
-            drafts = application.current_drafts(conn)
+            versions = application.review_versions(conn)
             submissions = application.submissions(conn)
+        drafts = {draft.opening_id: draft for draft in versions}
         return templates.TemplateResponse(request, "telegram.html", {
+            "unavailable": unavailable,
+            "latest": next((d for d in drafts.values() if d.draft_id == unavailable), None),
             "submissions": submissions,
             "utc": timezone.utc,
             "messages": inbox,
             "openings": {item.id: item for item in items},
             "drafts": drafts,
+            "versions": {(draft.opening_id, draft.version): draft for draft in versions},
         })
 
     return app
