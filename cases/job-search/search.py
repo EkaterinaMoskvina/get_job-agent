@@ -1,5 +1,6 @@
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass
+from typing import ClassVar
 
 from psycopg import Connection
 
@@ -15,6 +16,19 @@ class Opening:
     countries: list[str] | None
     baseline_hours: int = 40
     remaining_hours: int = 10
+    weeks_per_month: ClassVar[int] = 4
+
+    @property
+    def automation_rate(self) -> float:
+        return 100 * (self.baseline_hours - self.remaining_hours) / self.baseline_hours
+
+    @property
+    def monthly_hours(self) -> int:
+        return self.remaining_hours * self.weeks_per_month
+
+    @property
+    def effective_hourly_earnings(self) -> float:
+        return self.monthly_pay / self.monthly_hours
 
 
 OpeningSource = Callable[[], Iterable[Opening]]
@@ -73,4 +87,5 @@ def run_search(conn: Connection, source: OpeningSource) -> None:
 
 
 def openings(conn: Connection) -> list[Opening]:
-    return [Opening(**row) for row in conn.execute("SELECT * FROM openings")]
+    items = (Opening(**row) for row in conn.execute("SELECT * FROM openings"))
+    return sorted(items, key=lambda item: item.effective_hourly_earnings, reverse=True)

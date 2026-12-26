@@ -27,6 +27,9 @@
         <path d="M150 94l10 10 18-21" stroke="#204edb" stroke-width="5"/>
       </svg>
     </section>
+  {% else %}
+    <p class="ranking">Временно сортируем вакансии по убыванию дохода за час личной работы после автоматизации.
+      Отсутствие сведений о поездках на порядок не влияет.</p>
   {% endif %}
   {% for opening in openings %}
     <article class="panel opening" id="opening-{{ opening.id }}">
@@ -37,6 +40,22 @@
         </div>
         <strong class="pay">USD {{ "{:,}".format(opening.monthly_pay) }} <small>в месяц</small></strong>
       </div>
+      <dl class="estimates">
+        <div>
+          <dt>Экономия времени за счёт автоматизации</dt>
+          <dd><strong>{{ "{:g}".format(opening.automation_rate) }}%</strong>
+            <p>Из {{ opening.baseline_hours }} ч в неделю останется {{ opening.remaining_hours }} ч с учётом проверки результатов и исправлений.</p>
+          </dd>
+        </div>
+        <div>
+          <dt>Доход за час личной работы</dt>
+          <dd>
+            USD {{ "{:,}".format(opening.monthly_pay) }} / {{ opening.monthly_hours }} ч =
+            <strong>USD {{ "{:,.2f}".format(opening.effective_hourly_earnings).removesuffix(".00") }}</strong>
+            <p>{{ opening.remaining_hours }} ч × {{ opening.weeks_per_month }} недели = {{ opening.monthly_hours }} ч в месяц</p>
+          </dd>
+        </div>
+      </dl>
       <dl class="details">
         <div>
           <dt>Обязанности</dt>

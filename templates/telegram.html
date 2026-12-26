@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Telegram{% endblock %}
+{% block content %}
+  <h1>Имитация Telegram</h1>
+  <p>Все сообщения остаются в демо. Бот не подключён.</p>
+  {% for message in messages %}
+    {% if message.kind == "search" %}
+      <article class="panel notification">
+        <h2>Поиск завершён</h2>
+        <p>Результаты готовы. Сравни условия и доход за час личной работы.</p>
+        <a href="/">Посмотреть вакансии</a>
+      </article>
+    {% endif %}
+  {% else %}
+    <div class="panel notification">
+      <h2>Здесь пока нет сообщений</h2>
+      <p>Начни поиск, чтобы получить первое уведомление.</p>
+      <a href="/">Перейти к поиску</a>
+    </div>
+  {% endfor %}
+{% endblock %}

@@ -19,6 +19,7 @@
       </a>
       <nav aria-label="Основное меню">
         <a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Вакансии</a>
+        <a href="/telegram" {% if request.url.path == "/telegram" %}aria-current="page"{% endif %}>Telegram</a>
       </nav>
       <span class="demo">Локальное демо</span>
     </div>
