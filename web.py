@@ -10,6 +10,7 @@ from fastapi.templating import Jinja2Templates
 from psycopg.rows import dict_row
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+import messages
 from cases import application, evidence, search
 
 ROOT = Path(__file__).parent
@@ -20,6 +21,7 @@ def create_app(
     database_url: str | None = None,
     *,
     source: search.OpeningSource = search.synthetic_openings,
+    channel: messages.MessageChannel = messages.simulated_telegram,
     generate_draft: application.DraftGenerator = application.prepared_claims,
 ) -> FastAPI:
     url = database_url or os.environ["DATABASE_URL"]
@@ -32,6 +34,7 @@ def create_app(
         with connect() as conn:
             search.initialize(conn)
             application.initialize(conn)
+            messages.initialize(conn)
         yield
 
     app = FastAPI(lifespan=lifespan)
@@ -72,6 +75,13 @@ def create_app(
     def start_search():
         with connect() as conn:
             search.run_search(conn, source)
+            channel(conn, messages.Message("search"))
         return RedirectResponse("/", status_code=303)
+
+    @app.get("/telegram")
+    def telegram(request: Request):
+        with connect() as conn:
+            inbox = messages.inbox(conn)
+        return templates.TemplateResponse(request, "telegram.html", {"messages": inbox})
 
     return app

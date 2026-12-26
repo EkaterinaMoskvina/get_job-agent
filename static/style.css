@@ -69,6 +69,22 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); }
 .eyebrow { color: var(--blue); letter-spacing: .1em; text-transform: uppercase; }
 .employer { font-weight: 600; color: var(--blue); margin-bottom: .35rem; }
 .pay { font-size: 1.25rem; }
+.ranking { color: var(--muted); }
+.estimates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem 2rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  background: #f0f5ff;
+  font-variant-numeric: tabular-nums;
+}
+.estimates strong { color: var(--blue); font-size: 1.3rem; }
+.estimates dd { font-size: .94rem; }
+.notification { display: grid; justify-items: start; gap: .6rem; }
+.notification h2 { font-size: 1.3rem; }
+.notification a { font-weight: 600; }
 small { font-weight: 400; color: var(--muted); font-size: .9rem; }
 .details { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: 1.25rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
 dd { margin-top: .3rem; }
