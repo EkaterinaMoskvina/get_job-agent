@@ -10,6 +10,15 @@
         <p>Результаты готовы. Сравни условия и доход за час личной работы.</p>
         <a href="/">Посмотреть вакансии</a>
       </article>
+    {% elif message.kind == "review" %}
+      {% set opening = openings[message.opening_id] %}
+      {% set draft = drafts[message.opening_id] %}
+      {% set receipt = submissions.get(message.opening_id) %}
+      {% if receipt and receipt.version == message.version %}
+        {% include "receipt.html" %}
+      {% else %}
+        {% include "review.html" %}
+      {% endif %}
     {% endif %}
   {% else %}
     <div class="panel notification">

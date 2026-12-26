@@ -1,7 +1,11 @@
 <section class="draft" id="draft-{{ opening.id }}">
   <div class="heading">
-    <h3>Черновик отклика · Версия {{ draft.version }}</h3>
-    <strong>Ждёт одобрения</strong>
+    <h3>{{ "Отклик" if draft.status == "submitted" else "Черновик отклика" }} · Версия {{ draft.version }}</h3>
+    {% if draft.status == "submitted" %}
+      <a href="/telegram#review-{{ opening.id }}-{{ draft.version }}">Имитация отправки · Посмотреть квитанцию</a>
+    {% else %}
+      <strong>{{ "Отклонён" if draft.status == "rejected" else "Ждёт одобрения" }}</strong>
+    {% endif %}
   </div>
   <p>{{ opening.employer }} · {{ opening.title }}</p>
   <h4>Как опыт соответствует требованиям</h4>
@@ -25,4 +29,7 @@
       <li id="{{ opening.id }}-{{ key }}">{{ entry.text }}</li>
     {% endfor %}
   </ul>
+  {% if draft.status == "pending" %}
+    <a class="button" href="/telegram#review-{{ opening.id }}-{{ draft.version }}">Проверить в Telegram</a>
+  {% endif %}
 </section>

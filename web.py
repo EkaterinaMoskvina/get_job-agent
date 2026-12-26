@@ -1,6 +1,8 @@
 import os
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
+from uuid import UUID
 
 import psycopg
 from fastapi import FastAPI, HTTPException, Request
@@ -17,12 +19,18 @@ ROOT = Path(__file__).parent
 templates = Jinja2Templates(directory=ROOT / "templates")
 
 
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
 def create_app(
     database_url: str | None = None,
     *,
     source: search.OpeningSource = search.synthetic_openings,
     channel: messages.MessageChannel = messages.simulated_telegram,
     generate_draft: application.DraftGenerator = application.prepared_claims,
+    clock: application.Clock = now,
+    deliver: application.Delivery = application.simulate_delivery,
 ) -> FastAPI:
     url = database_url or os.environ["DATABASE_URL"]
 
@@ -62,7 +70,8 @@ def create_app(
                 opening = search.find_opening(conn, opening_id)
                 if not opening:
                     raise HTTPException(404, "Вакансия не найдена")
-                application.prepare(conn, opening, generate_draft)
+                if application.prepare(conn, opening, generate_draft):
+                    channel(conn, messages.Message("review", opening.id, 1))
         except evidence.InvalidCitation as error:
             return templates.TemplateResponse(request, "citation_error.html", {
                 "opening": opening,
@@ -70,6 +79,22 @@ def create_app(
                 "message": "Черновик не сохранён",
             })
         return RedirectResponse(f"/#draft-{opening_id}", status_code=303)
+
+    def review_result(opening_id: str | None, version: int):
+        anchor = f"#review-{opening_id}-{version}" if opening_id else ""
+        return RedirectResponse(f"/telegram{anchor}", status_code=303)
+
+    @app.post("/drafts/{draft_id}/{version}/reject")
+    def reject(draft_id: UUID, version: int):
+        with connect() as conn:
+            opening_id = application.reject(conn, draft_id, version)
+        return review_result(opening_id, version)
+
+    @app.post("/drafts/{draft_id}/{version}/approve")
+    def approve(draft_id: UUID, version: int):
+        with connect() as conn:
+            opening_id = application.approve(conn, draft_id, version, clock, deliver)
+        return review_result(opening_id, version)
 
     @app.post("/search")
     def start_search():
@@ -82,6 +107,15 @@ def create_app(
     def telegram(request: Request):
         with connect() as conn:
             inbox = messages.inbox(conn)
-        return templates.TemplateResponse(request, "telegram.html", {"messages": inbox})
+            items = search.openings(conn)
+            drafts = application.current_drafts(conn)
+            submissions = application.submissions(conn)
+        return templates.TemplateResponse(request, "telegram.html", {
+            "submissions": submissions,
+            "utc": timezone.utc,
+            "messages": inbox,
+            "openings": {item.id: item for item in items},
+            "drafts": drafts,
+        })
 
     return app

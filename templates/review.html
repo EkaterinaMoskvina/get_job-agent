@@ -1,0 +1,33 @@
+<article class="panel review" id="review-{{ opening.id }}-{{ draft.version }}">
+  <div class="heading">
+    <div>
+      <p class="employer">{{ opening.employer }}</p>
+      <h2>{{ opening.title }}</h2>
+    </div>
+    <strong>Версия {{ draft.version }} · {{ "Отклонён" if draft.status == "rejected" else "Ждёт одобрения" }}</strong>
+  </div>
+  <div class="materials">
+    <section>
+      <h3>Резюме</h3>
+      <p class="resume" lang="en">{{ draft.resume }}</p>
+      <a href="/#{{ opening.id }}-{{ draft.resume_entry }}">Источник в резюме</a>
+    </section>
+    <section>
+      <h3>Сопроводительное письмо</h3>
+      <p class="cover-letter" lang="en">{{ draft.cover_letter }}</p>
+      <a href="/#{{ opening.id }}-{{ draft.letter_entry }}">Источник в резюме</a>
+    </section>
+  </div>
+  {% if draft.status == "pending" %}
+    <p>Отправка имитируется. Работодатель ничего не получит.</p>
+    {% set path = "/drafts/" ~ draft.draft_id ~ "/" ~ draft.version %}
+    <div class="actions">
+      <form method="post" action="{{ path }}/approve">
+        <button>Одобрить и отправить</button>
+      </form>
+      <form method="post" action="{{ path }}/reject">
+        <button class="secondary">Отклонить</button>
+      </form>
+    </div>
+  {% endif %}
+</article>
