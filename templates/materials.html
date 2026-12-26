@@ -1,0 +1,19 @@
+{% macro materials(doc, edited, heading, source=None) %}
+  {% if edited %}<p class="edited">Изменено тобой · Источники не проверялись</p>{% endif %}
+  <div class="materials">
+    <section>
+      <{{ heading }}>Резюме</{{ heading }}>
+      <p class="resume" lang="en">{{ doc.resume }}</p>
+      {% if source and not edited %}
+        <a href="{{ source }}{{ doc.resume_entry }}">Источник в резюме</a>
+      {% endif %}
+    </section>
+    <section>
+      <{{ heading }}>Сопроводительное письмо</{{ heading }}>
+      <p class="cover-letter" lang="en">{{ doc.cover_letter }}</p>
+      {% if source and not edited %}
+        <a href="{{ source }}{{ doc.letter_entry }}">Источник в резюме</a>
+      {% endif %}
+    </section>
+  </div>
+{% endmacro %}

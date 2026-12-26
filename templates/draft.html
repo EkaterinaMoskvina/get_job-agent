@@ -1,3 +1,4 @@
+{% from "materials.html" import materials %}
 <section class="draft" id="draft-{{ opening.id }}">
   <div class="heading">
     <h3>{{ "Отклик" if draft.status == "submitted" else "Черновик отклика" }} · Версия {{ draft.version }}</h3>
@@ -11,18 +12,7 @@
   <h4>Как опыт соответствует требованиям</h4>
   {% set requirements = assessments[opening.id] %}
   {% include "requirements.html" %}
-  <div class="materials">
-    <section>
-      <h4>Резюме</h4>
-      <p class="resume" lang="en">{{ draft.resume }}</p>
-      <a href="#{{ opening.id }}-{{ draft.resume_entry }}">Источник в резюме</a>
-    </section>
-    <section>
-      <h4>Сопроводительное письмо</h4>
-      <p class="cover-letter" lang="en">{{ draft.cover_letter }}</p>
-      <a href="#{{ opening.id }}-{{ draft.letter_entry }}">Источник в резюме</a>
-    </section>
-  </div>
+  {{ materials(draft, draft.edited, "h4", "#" ~ opening.id ~ "-") }}
   <h4>Исходное резюме</h4>
   <ul class="evidence" lang="en">
     {% for key, entry in base_resume.items() %}

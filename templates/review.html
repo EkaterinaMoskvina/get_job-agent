@@ -1,29 +1,30 @@
+{% from "materials.html" import materials %}
+{% set outdated = draft.version != current.version %}
 <article class="panel review" id="review-{{ opening.id }}-{{ draft.version }}">
   <div class="heading">
     <div>
       <p class="employer">{{ opening.employer }}</p>
       <h2>{{ opening.title }}</h2>
     </div>
-    <strong>Версия {{ draft.version }} · {{ "Отклонён" if draft.status == "rejected" else "Ждёт одобрения" }}</strong>
+    <strong>
+      Версия {{ draft.version }} ·
+      {% if outdated %}Устарела{% elif draft.status == "rejected" %}Отклонён{% else %}Ждёт одобрения{% endif %}
+    </strong>
   </div>
-  <div class="materials">
-    <section>
-      <h3>Резюме</h3>
-      <p class="resume" lang="en">{{ draft.resume }}</p>
-      <a href="/#{{ opening.id }}-{{ draft.resume_entry }}">Источник в резюме</a>
-    </section>
-    <section>
-      <h3>Сопроводительное письмо</h3>
-      <p class="cover-letter" lang="en">{{ draft.cover_letter }}</p>
-      <a href="/#{{ opening.id }}-{{ draft.letter_entry }}">Источник в резюме</a>
-    </section>
-  </div>
-  {% if draft.status == "pending" %}
+  {{ materials(draft, draft.edited, "h3", "/#" ~ opening.id ~ "-") }}
+  {% if outdated %}
+    <p>Эти кнопки больше не меняют отклик. <a href="#review-{{ opening.id }}-{{ current.version }}">Перейти к версии {{ current.version }}</a></p>
+  {% elif draft.status == "pending" %}
     <p>Отправка имитируется. Работодатель ничего не получит.</p>
+  {% endif %}
+  {% if draft.status == "pending" or outdated %}
     {% set path = "/drafts/" ~ draft.draft_id ~ "/" ~ draft.version %}
     <div class="actions">
       <form method="post" action="{{ path }}/approve">
-        <button>Одобрить и отправить</button>
+        <button{% if outdated %} class="secondary"{% endif %}>Одобрить и отправить</button>
+      </form>
+      <form method="get" action="{{ path }}/edit">
+        <button class="secondary">Изменить</button>
       </form>
       <form method="post" action="{{ path }}/reject">
         <button class="secondary">Отклонить</button>

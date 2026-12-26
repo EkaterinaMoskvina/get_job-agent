@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{# Browsers remove the first line break immediately after a textarea start tag. #}
+{% macro field_value(text) -%}
+  {{ '\n' if text.startswith(('\n', '\r')) }}{{ text }}
+{%- endmacro %}
+{% block title %}Изменить отклик{% endblock %}
+{% block content %}
+  <h1>Изменить отклик</h1>
+  <form class="panel editor" method="post" action="/drafts/{{ draft.draft_id }}/{{ draft.version }}/edit">
+    <div class="heading">
+      <div>
+        <p class="employer">{{ opening.employer }}</p>
+        <h2>{{ opening.title }}</h2>
+      </div>
+      <strong>Версия {{ draft.version }}</strong>
+    </div>
+    <label>Резюме
+      <textarea lang="en" name="resume" rows="5" required>{{ field_value(draft.resume) }}</textarea>
+    </label>
+    <label>Сопроводительное письмо
+      <textarea lang="en" name="cover_letter" rows="8" required>{{ field_value(draft.cover_letter) }}</textarea>
+    </label>
+    <p>Проверь факты самостоятельно. Новая версия сохранится без проверки источников и потребует твоего одобрения.</p>
+    <div class="actions">
+      <button>Сохранить версию {{ draft.version + 1 }}</button>
+      <a href="/telegram#review-{{ opening.id }}-{{ draft.version }}">Отменить</a>
+    </div>
+  </form>
+{% endblock %}

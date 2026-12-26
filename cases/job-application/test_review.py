@@ -2,6 +2,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from threading import Barrier
 
+import pytest
+
 from testing import page
 
 
@@ -32,6 +34,108 @@ def test_reading_a_review_keeps_the_application_pending(client):
 def action(review, label):
     form = review.find("button", string=label).find_parent("form")
     return form["method"], form["action"]
+
+
+def edit_form(client, review):
+    editor = page(client.request(*action(review, "Изменить")))
+    form = editor.select_one("main form")
+    assert form.select_one("[name=resume]").text == review.select_one(".resume").text
+    assert form.select_one("[name=cover_letter]").text == review.select_one(".cover-letter").text
+    return form["method"], form["action"]
+
+
+def test_candidate_revision_awaits_approval_after_restart(client_factory):
+    with client_factory() as client:
+        original = review_northwind(client)
+        edit = edit_form(client, original)
+        resume = "  Data Pipeline Engineer\n\nDesigned A & B.  "
+        letter = "Dear Northwind,\n\nI designed <pipelines>.\n"
+        response = client.request(*edit, data={"resume": resume, "cover_letter": letter})
+        revised = page(response).select_one("#review-northwind-2")
+        assert response.url.fragment == revised["id"]
+        assert "Ждёт одобрения" in revised.text
+        assert "Изменено тобой" in revised.text
+        assert not revised.select(".materials a")
+
+    with client_factory() as restarted:
+        telegram = page(restarted.get("/telegram"))
+        assert not telegram.select(".receipt")
+        dashboard = page(restarted.get("/"))
+        revision = telegram.select_one("#review-northwind-2")
+        for draft in (revision, dashboard.select_one("#draft-northwind")):
+            assert "Версия 2" in draft.text and "Ждёт одобрения" in draft.text
+            assert draft.select_one(".resume").text == resume
+            assert draft.select_one(".cover-letter").text == letter
+            assert "Изменено тобой" in draft.text
+            assert not draft.select(".materials a")
+        previous = telegram.select_one("#review-northwind-1")
+        for selector in (".resume", ".cover-letter"):
+            document = previous.select_one(selector)
+            assert document.text == original.select_one(selector).text
+            citation = document.parent.find("a", href=True)
+            source = dashboard.select_one(citation["href"].removeprefix("/"))
+            assert "I designed data pipelines." in source.text
+
+
+def test_outdated_actions_link_to_the_correct_revision_and_only_it_can_send(client):
+    original = review_northwind(client)
+    edit = edit_form(client, original)
+    resume = original.select_one(".resume").text
+    letter = "  Dear Northwind,\n\nI enjoy design & analysis.\n"
+    page(client.request(*edit, data={"resume": resume, "cover_letter": letter}))
+    form = page(client.get("/")).select_one("#opening-harbor .prepare")
+    page(client.request(form["method"], form["action"]))
+    previous = page(client.get("/telegram")).select_one("#review-northwind-1")
+
+    def check_outdated(response):
+        telegram = page(response)
+        assert not telegram.select(".receipt, textarea")
+        notice = telegram.find(id=response.url.fragment)
+        assert "Действие не выполнено" in notice.text
+        link = notice.find("a", href=True)
+        current = telegram.select_one(link["href"])
+        assert current["id"] == "review-northwind-2"
+        assert "Ждёт одобрения" in current.text
+        assert current.select_one(".cover-letter").text == letter
+        assert len(telegram.select(".review")) == 3
+
+    for label in ("Одобрить и отправить", "Изменить", "Отклонить"):
+        check_outdated(client.request(*action(previous, label)))
+    check_outdated(client.request(*edit, data={"resume": "stale", "cover_letter": "stale"}))
+
+    current = page(client.get("/telegram")).select_one("#review-northwind-2")
+    sent = page(client.request(*action(current, "Одобрить и отправить")))
+    receipt, = sent.select(".receipt")
+    assert "Example Northwind Data" in receipt.text and "Версия 2" in receipt.text
+    assert "Изменено тобой" in receipt.text
+    assert receipt.select_one(".resume").text == resume
+    assert receipt.select_one(".cover-letter").text == letter
+    assert "Ждёт одобрения" in sent.select_one("#review-harbor-1").text
+
+
+@pytest.mark.parametrize("decision, status, receipts", [
+    ("Отклонить", "Отклонён", 0),
+    ("Одобрить и отправить", "Имитация отправки", 1),
+])
+def test_opening_and_saving_edits_cannot_reopen_a_final_draft(client, decision, status, receipts):
+    review = review_northwind(client)
+    edit = edit_form(client, review)
+    page(client.request(*action(review, decision)))
+    for response in (
+        client.request(*action(review, "Изменить")),
+        client.request(*edit, data={"resume": "replacement", "cover_letter": "replacement"}),
+    ):
+        telegram = page(response)
+        assert not telegram.select("textarea, #review-northwind-2")
+        notice = telegram.find(id=response.url.fragment)
+        assert status in notice.text
+        current = telegram.select_one(notice.a["href"])
+        assert status in current.text
+        assert len(telegram.select(".receipt")) == receipts
+        assert current.select_one(".resume").text == review.select_one(".resume").text
+        assert current.select_one(".cover-letter").text == review.select_one(".cover-letter").text
+    dashboard = page(client.get("/")).select_one("#draft-northwind")
+    assert "Версия 1" in dashboard.text and status in dashboard.text
 
 
 def test_rejected_draft_cannot_be_approved_from_an_open_tab(client):

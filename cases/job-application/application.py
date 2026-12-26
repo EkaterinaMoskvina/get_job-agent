@@ -20,6 +20,11 @@ class Draft:
     resume_entry: str
     letter_entry: str
 
+    @property
+    def edited(self) -> bool:
+        # Only the initial version is generated.
+        return self.version > 1
+
 
 @dataclass(frozen=True)
 class Submission:
@@ -103,6 +108,14 @@ def current_drafts(conn: Connection) -> dict[str, Draft]:
     return {row["opening_id"]: Draft(**row) for row in rows}
 
 
+def review_versions(conn: Connection) -> list[Draft]:
+    rows = conn.execute("""
+        SELECT * FROM drafts JOIN draft_versions USING (opening_id)
+        ORDER BY opening_id, version
+    """)
+    return [Draft(**row) for row in rows]
+
+
 def prepare(conn: Connection, opening: Opening, generate: DraftGenerator) -> bool:
     created = conn.execute("""
         INSERT INTO drafts (opening_id) VALUES (%s)
@@ -141,6 +154,20 @@ def lock_current(conn: Connection, draft_id: UUID, version: int) -> Draft | None
     if row["status"] != "pending" or row["version"] != version:
         return None
     return Draft(**row)
+
+
+def revise(
+    conn: Connection, draft_id: UUID, version: int, resume: str, cover_letter: str
+) -> str | None:
+    draft = lock_current(conn, draft_id, version)
+    if not draft:
+        return None
+    conn.execute("""
+        INSERT INTO draft_versions (
+            opening_id, version, resume, cover_letter, resume_entry, letter_entry
+        ) VALUES (%s, %s, %s, %s, '', '')
+    """, (draft.opening_id, version + 1, resume, cover_letter))
+    return draft.opening_id
 
 
 def reject(conn: Connection, draft_id: UUID, version: int) -> str | None:

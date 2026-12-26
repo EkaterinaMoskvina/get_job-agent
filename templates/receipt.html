@@ -1,3 +1,4 @@
+{% from "materials.html" import materials %}
 <article class="panel receipt" id="review-{{ receipt.opening_id }}-{{ receipt.version }}">
   <div class="heading">
     <strong>Имитация отправки · Версия {{ receipt.version }}</strong>
@@ -5,16 +6,7 @@
   </div>
   <p class="employer">{{ receipt.employer }}</p>
   <h2>{{ receipt.title }}</h2>
-  <div class="materials">
-    <section>
-      <h3>Резюме</h3>
-      <p class="resume" lang="en">{{ receipt.resume }}</p>
-    </section>
-    <section>
-      <h3>Сопроводительное письмо</h3>
-      <p class="cover-letter" lang="en">{{ receipt.cover_letter }}</p>
-    </section>
-  </div>
+  {{ materials(receipt, draft.edited, "h3") }}
   <p>Отклик сохранён в демо. Работодатель ничего не получил.</p>
   <a class="button" href="/#interview-{{ receipt.opening_id }}">Перейти к собеседованию</a>
   <a href="/#draft-{{ receipt.opening_id }}">Вернуться к вакансии</a>
