@@ -1,0 +1,10 @@
+<h3>Приглашение на собеседование</h3>
+<p>Укажи время из приглашения и часовой пояс, чтобы получить план подготовки.</p>
+{% set entered = error if error and error.opening_id == opening.id else {} %}
+{% if entered %}<p role="alert" class="warning">{{ entered.message }}</p>{% endif %}
+<form class="invitation" method="post" action="/openings/{{ opening.id }}/invitation#interview-{{ opening.id }}">
+  <label>Дата<input type="date" name="date" value="{{ entered.date }}" required></label>
+  <label>Время<input type="time" name="time" value="{{ entered.time }}" required></label>
+  <label>Часовой пояс<input name="zone" list="zones" value="{{ entered.zone | default('Europe/Moscow') }}" required></label>
+  <button>Отметить приглашение</button>
+</form>

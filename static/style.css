@@ -124,7 +124,37 @@ dd { margin-top: .3rem; }
 .materials h3 { font-size: 1.05rem; margin-bottom: .65rem; }
 .receipt .heading { margin-bottom: 1.2rem; color: #176444; }
 .receipt > a { display: inline-block; margin-top: .8rem; }
+.receipt .button { margin-right: 1rem; }
+.interview {
+  border-top: 1px solid var(--line);
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  scroll-margin-block: 1rem;
+}
+.interview h3 { font-size: 1.35rem; }
+.interview > p { margin-top: .5rem; }
+.invitation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.invitation label { display: grid; min-width: 0; gap: .35rem; font-weight: 600; }
+.invitation input { min-width: 0; background: white; color: var(--ink); font-weight: 400; }
+.invitation label:last-of-type { flex: 1 1 14rem; }
+.plan { display: grid; gap: 1rem; }
+.plan h4 { margin: 0 0 .4rem; }
+.plan > h4 { margin: .25rem 0 -.5rem; }
+.schedule { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .95rem; }
+.remaining { font-size: 1.2rem; color: var(--blue); }
+.exercise { padding: 1rem; background: #f0f5ff; border-radius: 10px; }
+.plan .materials { border-top: 1px solid var(--line); padding-top: 1rem; gap: 1.5rem; }
+.answer p + p { margin-top: .5rem; }
+.answer a { white-space: nowrap; margin-top: 0; }
 @media (max-width: 720px) {
+  .invitation label, .invitation button { width: 100%; }
+  .invitation label:last-of-type { flex-basis: 100%; }
   .bar { padding-top: .85rem; gap: 0 .75rem; }
   nav { order: 3; width: 100%; }
   nav a { padding-block: .85rem; }

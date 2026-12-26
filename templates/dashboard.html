@@ -77,6 +77,17 @@
       {% set draft = drafts.get(opening.id) %}
       {% if draft %}
         {% include "draft.html" %}
+        {% if opening.id in submissions %}
+          <section class="interview" id="interview-{{ opening.id }}">
+            {% if opening.id in plans %}
+              {% set plan = plans[opening.id] %}
+              {% set submission = submissions[opening.id] %}
+              {% include "plan.html" %}
+            {% else %}
+              {% include "invitation.html" %}
+            {% endif %}
+          </section>
+        {% endif %}
       {% else %}
         <form class="prepare" method="post" action="/openings/{{ opening.id }}/draft">
           <button class="secondary">Подготовить отклик</button>
@@ -84,4 +95,9 @@
       {% endif %}
     </article>
   {% endfor %}
+  {% if submissions | length > plans | length %}
+    <datalist id="zones">
+      {% for zone in zones %}<option value="{{ zone }}"></option>{% endfor %}
+    </datalist>
+  {% endif %}
 {% endblock %}
