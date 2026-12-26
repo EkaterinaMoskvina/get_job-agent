@@ -70,6 +70,24 @@ h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); }
 .employer { font-weight: 600; color: var(--blue); margin-bottom: .35rem; }
 .pay { font-size: 1.25rem; }
 .ranking { color: var(--muted); }
+.reset { margin-top: .6rem; color: var(--muted); font-size: .94rem; }
+.reset summary { width: fit-content; cursor: pointer; }
+.reset summary:hover { color: var(--ink); }
+.reset form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: .6rem;
+  padding: 1rem;
+  border: 1px solid #f1cec7;
+  border-radius: 12px;
+  background: #fff6f4;
+  color: var(--ink);
+}
+.reset button { background: #a3322b; }
+.reset button:hover { background: #862720; }
 .estimates {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));

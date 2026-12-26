@@ -6,6 +6,17 @@
       <button class="search">{{ "Повторить поиск" if openings else "Начать поиск" }}</button>
     </form>
   </div>
+  <details class="reset"{% if reset_expired %} open{% endif %}>
+    <summary>Сбросить демо</summary>
+    {% if reset_expired %}
+      <p class="warning" role="alert">Страница устарела. Данные сохранены. Подтверди сброс ещё раз, если хочешь начать заново.</p>
+    {% endif %}
+    <form method="post" action="/reset">
+      <input type="hidden" name="token" value="{{ reset_token }}">
+      <p>Удалятся результаты поиска, сообщения, отклики и планы подготовки. Отменить сброс нельзя.</p>
+      <button>Подтвердить сброс</button>
+    </form>
+  </details>
   {% if not openings %}
     <section class="panel intro">
       <div>

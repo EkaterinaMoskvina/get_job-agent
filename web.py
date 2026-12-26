@@ -1,4 +1,5 @@
 import os
+import secrets
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,6 +35,7 @@ def create_app(
     deliver: application.Delivery = application.simulate_delivery,
 ) -> FastAPI:
     url = database_url or os.environ["DATABASE_URL"]
+    reset_token = secrets.token_urlsafe()
 
     def connect():
         return psycopg.connect(url, row_factory=dict_row)
@@ -55,13 +57,15 @@ def create_app(
     def dashboard(request: Request):
         return show_dashboard(request)
 
-    def show_dashboard(request: Request, invitation_error=None):
+    def show_dashboard(request: Request, invitation_error=None, reset_expired=False):
         with connect() as conn:
             items = search.openings(conn)
             drafts = application.current_drafts(conn)
             submissions = application.submissions(conn)
             plans = interview.plans(conn)
         return templates.TemplateResponse(request, "dashboard.html", {
+            "reset_token": reset_token,
+            "reset_expired": reset_expired,
             "plans": plans,
             "zones": interview.ZONES,
             "error": invitation_error,
@@ -75,6 +79,19 @@ def create_app(
                 item.id: evidence.assess(item.requirements) for item in items if item.id in drafts
             },
         })
+
+    @app.post("/reset")
+    def reset_demo(request: Request, token: str = Form("")):
+        nonlocal reset_token
+        if token != reset_token:
+            return show_dashboard(request, reset_expired=True)
+        with connect() as conn:
+            conn.execute("""
+                TRUNCATE ONLY interview_plans, ONLY submissions, ONLY approvals,
+                         ONLY draft_versions, ONLY drafts, ONLY openings, ONLY messages
+            """)
+        reset_token = secrets.token_urlsafe()
+        return RedirectResponse("/", status_code=303)
 
     @app.post("/openings/{opening_id}/invitation")
     def invitation(

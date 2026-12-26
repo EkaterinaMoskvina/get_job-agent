@@ -21,16 +21,36 @@ Start the dashboard with this command on every run.
 ```
 
 Wait for Uvicorn to report startup, then open [the dashboard](http://127.0.0.1:8000/).
-Choose **Начать поиск**. Expect two openings from Example Northwind Data and
-Example Harbor Analytics. Choose **Повторить поиск** and verify that both
-still appear once. Stop with Ctrl+C. Run the same command and refresh the page
-to check that the results persist.
+Stop with Ctrl+C. Run the same command and refresh the page to resume your work.
 
 The launcher starts PostgreSQL on 127.0.0.1:58472 from the installed pgserver
 package and stores its data and generated password in the ignored `.demo/`
 directory. Keep ports 8000 and 58472 free. To use an existing local PostgreSQL
 server instead, set `DATABASE_URL` to a connection string for an empty database
 dedicated to this demo before starting the application.
+
+## Try the full walkthrough
+
+Use synthetic text only. Telegram and delivery are simulated locally.
+
+1. To start over, expand **Сбросить демо** and choose **Подтвердить сброс**.
+   This permanently clears demo progress. Choose **Начать поиск**. Expect
+   Example Northwind Data above Example Harbor Analytics by hourly earnings.
+   Harbor has no stated travel policy.
+2. Choose **Подготовить отклик** for Northwind. The draft cites pipeline
+   design experience and marks implementation as a skill gap.
+3. Choose **Проверить в Telegram**, then **Изменить**. Edit the cover letter
+   and choose **Сохранить версию 2**. The revision awaits approval.
+4. Scroll to version 1 and choose **Одобрить и отправить**. Expect no
+   submission. Follow the notice link to version 2.
+5. Choose **Одобрить и отправить** on version 2. Check that the single
+   simulated receipt names Northwind and includes your edit.
+6. Choose **Перейти к собеседованию**. Enter a future date, time and time
+   zone, then choose **Отметить приглашение**. Verify the Northwind plan
+   shows the version 2 resume, time remaining, a predicted question, an
+   implementation exercise and an answer that acknowledges the gap.
+7. Scroll to Harbor. Expect **Подготовить отклик** and no draft, submission
+   or plan. Repeat from step 1 to verify the reset.
 
 ## Run the HTTP tests
 
