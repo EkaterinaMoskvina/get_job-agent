@@ -6,10 +6,12 @@ when adding, moving, or removing a glossary.
 
 ## Contexts
 
-<!-- Add one link per case with a glossary. Use the case name as the link text
-and describe its scope in one sentence. -->
+- [job-search](./cases/job-search/GLOSSARY.md) covers occupation discovery and the assessment of individual job openings.
+- [job-application](./cases/job-application/GLOSSARY.md) covers preparing and submitting an application for an opening.
+- [interview-preparation](./cases/interview-preparation/GLOSSARY.md) covers preparation and practice for an interview about a specific opening.
 
 ## Relationships
 
-<!-- For each confirmed relationship, name both cases and describe what they
-share or what passes from one case to the other. -->
+- **job-search to job-application**. The selected job opening guides the tailored resume and cover letter. Its category can determine the submission mode.
+- **job-search to interview-preparation**. The same job opening supplies role requirements and employer context for each interview round.
+- **job-application to interview-preparation**. When available, the resume from the submitted application informs predicted questions and practice answers for that opening.
