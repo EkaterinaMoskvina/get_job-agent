@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Вакансии{% endblock %} · Get Job</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/htmx-2.0.11.min.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="/">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#204edb"/>
+          <path d="M8 22l14-14M10 8h12v12M8 15l7-7" fill="none" stroke="white" stroke-width="2.6"/>
+        </svg>
+        Get Job
+      </a>
+      <nav aria-label="Основное меню">
+        <a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Вакансии</a>
+      </nav>
+      <span class="demo">Локальное демо</span>
+    </div>
+  </header>
+  <main class="wrap">{% block content %}{% endblock %}</main>
+</body>
+</html>

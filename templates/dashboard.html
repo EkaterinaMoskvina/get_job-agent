@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="heading">
+    <h1>Вакансии{% if openings %} <span class="count">{{ openings | length }}</span>{% endif %}</h1>
+    <form method="post" action="/search" hx-boost="true" hx-disabled-elt="find button">
+      <button class="search">{{ "Повторить поиск" if openings else "Начать поиск" }}</button>
+    </form>
+  </div>
+  {% if not openings %}
+    <section class="panel intro">
+      <div>
+        <p class="eyebrow">Поиск работы</p>
+        <h2>Сравни две удалённые вакансии</h2>
+        <p>Нажми «Начать поиск», чтобы увидеть условия работы, зарплату и требования двух компаний. Все данные вымышлены.</p>
+      </div>
+      <svg viewBox="0 0 236 168" fill="none" aria-hidden="true">
+        <g transform="rotate(-12 105 85)" stroke="#204edb" stroke-width="2">
+          <rect x="34" y="23" width="100" height="120" rx="10" fill="#cee0ff"/>
+          <path d="M50 46h50m-50 13h68m-68 13h42"/>
+        </g>
+        <g transform="rotate(8 140 85)" stroke="#204edb" stroke-width="2">
+          <rect x="91" y="17" width="100" height="120" rx="10" fill="white"/>
+          <path d="M108 43h67m-67 13h38m-38 15h65m-65 13h47"/>
+        </g>
+        <path d="M180 110l28 30" stroke="#204edb" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="164" cy="94" r="30" fill="#d9f6be" stroke="#204edb" stroke-width="6"/>
+        <path d="M150 94l10 10 18-21" stroke="#204edb" stroke-width="5"/>
+      </svg>
+    </section>
+  {% endif %}
+  {% for opening in openings %}
+    <article class="panel opening" id="opening-{{ opening.id }}">
+      <div class="heading">
+        <div>
+          <p class="employer">{{ opening.employer }}</p>
+          <h2>{{ opening.title }}</h2>
+        </div>
+        <strong class="pay">USD {{ "{:,}".format(opening.monthly_pay) }} <small>в месяц</small></strong>
+      </div>
+      <dl class="details">
+        <div>
+          <dt>Обязанности</dt>
+          <dd>{{ opening.duties }}</dd>
+        </div>
+        <div>
+          <dt>Требования</dt>
+          <dd lang="en">{{ opening.requirements | join(", ") }}</dd>
+        </div>
+        <div>
+          <dt>Полностью удалённо</dt>
+          {% if opening.countries %}
+            <dd>Можно работать в поездках между странами из списка — {{ opening.countries | join(", ") }}.</dd>
+          {% else %}
+            <dd class="warning">Правила работы в поездках не указаны</dd>
+          {% endif %}
+        </div>
+      </dl>
+    </article>
+  {% endfor %}
+{% endblock %}
