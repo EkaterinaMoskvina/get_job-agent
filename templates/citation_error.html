@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ message }}{% endblock %}
+{% block content %}
+  <section class="panel" role="alert">
+    <p class="employer">{{ opening.employer }} · {{ opening.title }}</p>
+    <h1>{{ message }}</h1>
+    <blockquote lang="en">{{ claim }}</blockquote>
+    <p>У этого утверждения нет действительной ссылки на запись в исходном резюме.</p>
+  </section>
+  <a class="button secondary" href="/#opening-{{ opening.id }}">К вакансии</a>
+{% endblock %}

@@ -55,6 +55,14 @@
           {% endif %}
         </div>
       </dl>
+      {% set draft = drafts.get(opening.id) %}
+      {% if draft %}
+        {% include "draft.html" %}
+      {% else %}
+        <form class="prepare" method="post" action="/openings/{{ opening.id }}/draft">
+          <button class="secondary">Подготовить отклик</button>
+        </form>
+      {% endif %}
     </article>
   {% endfor %}
 {% endblock %}

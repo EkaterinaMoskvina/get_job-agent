@@ -74,3 +74,8 @@ def run_search(conn: Connection, source: OpeningSource) -> None:
 
 def openings(conn: Connection) -> list[Opening]:
     return [Opening(**row) for row in conn.execute("SELECT * FROM openings")]
+
+
+def find_opening(conn: Connection, opening_id: str) -> Opening | None:
+    row = conn.execute("SELECT * FROM openings WHERE id = %s", (opening_id,)).fetchone()
+    return Opening(**row) if row else None
