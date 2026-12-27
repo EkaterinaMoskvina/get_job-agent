@@ -18,6 +18,7 @@ from cases import application, evidence, interview, search
 
 ROOT = Path(__file__).parent
 templates = Jinja2Templates(directory=ROOT / "templates")
+templates.env.filters["requirement_label"] = search.requirement_label
 
 
 def now() -> datetime:

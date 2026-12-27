@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from enum import Enum
 
+from cases.search import PIPELINE_DESIGN, PIPELINE_IMPLEMENTATION
+
 
 @dataclass(frozen=True)
 class Claim:
@@ -16,9 +18,9 @@ class Entry:
 
 
 BASE_RESUME = {
-    "design": Entry("Pipeline design", "I designed data pipelines.", True),
+    "design": Entry(PIPELINE_DESIGN, "I designed data pipelines.", True),
     "implementation": Entry(
-        "Pipeline implementation", "I have no experience implementing data pipelines.", False
+        PIPELINE_IMPLEMENTATION, "I have no experience implementing data pipelines.", False
     ),
 }
 

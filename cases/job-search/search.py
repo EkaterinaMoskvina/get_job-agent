@@ -4,6 +4,22 @@ from typing import ClassVar
 
 from psycopg import Connection
 
+PIPELINE_DESIGN = "pipeline_design"
+PIPELINE_IMPLEMENTATION = "pipeline_implementation"
+SQL_TUNING = "sql_tuning"
+
+_REQUIREMENT_LABELS = {
+    PIPELINE_DESIGN: "Pipeline design",
+    PIPELINE_IMPLEMENTATION: "Pipeline implementation",
+    SQL_TUNING: "SQL performance tuning",
+}
+# Earlier demo runs stored the English labels in the requirements array.
+_LEGACY_IDS = {label: key for key, label in _REQUIREMENT_LABELS.items()}
+
+
+def requirement_label(key: str) -> str:
+    return _REQUIREMENT_LABELS.get(key, key)
+
 
 @dataclass(frozen=True)
 class Opening:
@@ -41,7 +57,7 @@ def synthetic_openings() -> list[Opening]:
             employer="Example Northwind Data",
             title="Data Pipeline Engineer",
             duties="Проектировать и внедрять конвейеры данных, ускорять SQL-запросы.",
-            requirements=["Pipeline design", "Pipeline implementation", "SQL performance tuning"],
+            requirements=[PIPELINE_DESIGN, PIPELINE_IMPLEMENTATION, SQL_TUNING],
             monthly_pay=6000,
             countries=["Грузия", "Армения", "Турция"],
         ),
@@ -50,7 +66,7 @@ def synthetic_openings() -> list[Opening]:
             employer="Example Harbor Analytics",
             title="Data Pipelines Engineer",
             duties="Проектировать конвейеры данных для аналитики и описывать схемы потоков.",
-            requirements=["Pipeline design"],
+            requirements=[PIPELINE_DESIGN],
             monthly_pay=4800,
             countries=None,
         ),
@@ -86,11 +102,16 @@ def run_search(conn: Connection, source: OpeningSource) -> None:
         """, asdict(item))
 
 
+def _from_row(row: dict) -> Opening:
+    row["requirements"] = [_LEGACY_IDS.get(key, key) for key in row["requirements"]]
+    return Opening(**row)
+
+
 def openings(conn: Connection) -> list[Opening]:
-    items = (Opening(**row) for row in conn.execute("SELECT * FROM openings"))
+    items = (_from_row(row) for row in conn.execute("SELECT * FROM openings"))
     return sorted(items, key=lambda item: item.effective_hourly_earnings, reverse=True)
 
 
 def find_opening(conn: Connection, opening_id: str) -> Opening | None:
     row = conn.execute("SELECT * FROM openings WHERE id = %s", (opening_id,)).fetchone()
-    return Opening(**row) if row else None
+    return _from_row(row) if row else None

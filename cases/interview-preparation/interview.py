@@ -8,7 +8,7 @@ from psycopg.types.json import Jsonb
 
 from cases.application import Submission
 from cases.evidence import Claim, Support, assess, validate_claims
-from cases.search import Opening
+from cases.search import PIPELINE_IMPLEMENTATION, Opening
 
 ZONES = sorted(available_timezones())
 
@@ -46,7 +46,7 @@ PlanGenerator = Callable[[Opening, Submission], Practice]
 
 def prepared_practice(opening: Opening, submission: Submission) -> Practice:
     design = Claim("У меня есть опыт проектирования конвейеров данных.", "design")
-    if "Pipeline implementation" not in opening.requirements:
+    if PIPELINE_IMPLEMENTATION not in opening.requirements:
         return Practice(
             "Есть ли у тебя опыт проектирования конвейеров для обработки данных?",
             "Спроектируй конвейер для отчёта о продажах. Нарисуй схему от источника "
