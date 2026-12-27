@@ -112,3 +112,15 @@ def test_letter_connects_a_supported_task_with_its_evidence_and_respects_wrapped
     letter = draft.select_one("[name=letter]").text
     assert "Развивать витрины в SQL" in letter and "Собираю витрины в SQL." in letter
     assert "Docker" not in letter and "Kubernetes" not in letter
+
+
+def test_full_evidence_for_a_long_comparison_is_expandable(client):
+    skills = [f"skill{n}" for n in range(18)]
+    lines = [" ".join(skills[n:n+3]) for n in range(0, 18, 3)]
+    add_resume(client, "Developer", "\n".join(lines))
+    focus = "required " * 100 + " ".join(skills) + " additional"
+    comparison = compare(client, "Developer\nRequirements: " + focus)
+    assert focus in comparison.section.details.text
+    assert "skill17" not in comparison.article.select_one(".supported").text
+    assert "skill17" in comparison.article.select_one("details .supported").text
+    assert lines[-1] in comparison.article.select_one("details .evidence").text

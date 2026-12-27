@@ -16,6 +16,12 @@
     <section class="panel editor">
       <h2>С чем сравниваем</h2>
       <p class="resume">{{ focus|truncate(800) }}</p>
+      {% if focus|length > 800 %}
+        <details>
+          <summary>Полный текст для сравнения</summary>
+          <p class="resume">{{ focus }}</p>
+        </details>
+      {% endif %}
       <p>Выше профили, где больше разных слов из этого текста. Пропускаем частые слова и строки
         с явным отрицанием. Смысл фраз, стаж и уровень владения проверь самостоятельно.
         Отсутствие совпадений ничего не говорит о твоих навыках.</p>
@@ -36,6 +42,14 @@
         </dl>
         {% if choice.evidence %}
           <ul class="evidence">{% for line in choice.evidence[:5] %}<li>{{ line }}</li>{% endfor %}</ul>
+        {% endif %}
+        {% if choice.shared|length > 15 or choice.missing|length > 15 or choice.evidence|length > 5 %}
+          <details>
+            <summary>Все слова и строки сравнения</summary>
+            {% if choice.shared %}<p class="supported">Совпадения · {{ choice.shared|join(", ") }}</p>{% endif %}
+            {% if choice.missing %}<p class="missing">Без подтверждения · {{ choice.missing|join(", ") }}</p>{% endif %}
+            <ul class="evidence">{% for line in choice.evidence %}<li>{{ line }}</li>{% endfor %}</ul>
+          </details>
         {% endif %}
         <details>
           <summary>Посмотреть исходное резюме</summary>
