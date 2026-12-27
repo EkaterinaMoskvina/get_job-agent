@@ -6,7 +6,7 @@ from pathlib import Path
 from uuid import UUID
 
 import psycopg
-from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi import FastAPI, Form, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -14,10 +14,15 @@ from psycopg.rows import dict_row
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import messages
-from cases import application, evidence, interview, search
+from cases import application, application_web, evidence, interview, interview_web, search, search_web
 
 ROOT = Path(__file__).parent
-templates = Jinja2Templates(directory=ROOT / "templates")
+templates = Jinja2Templates(directory=[
+    ROOT / "templates",
+    ROOT / "cases/job-search/templates",
+    ROOT / "cases/job-application/templates",
+    ROOT / "cases/interview-preparation/templates",
+])
 templates.env.filters["requirement_label"] = search.requirement_label
 
 
@@ -97,96 +102,9 @@ def create_app(
         reset_token = secrets.token_urlsafe()
         return RedirectResponse("/", status_code=303)
 
-    @app.post("/drafts/{draft_id}/invitation")
-    def invitation(
-        request: Request, draft_id: UUID,
-        date: str = Form(""), time: str = Form(""), zone: str = Form(""),
-    ):
-        try:
-            with connect() as conn:
-                submission = application.submission_for_draft(conn, draft_id)
-                if not submission:
-                    return show_dashboard(request, invitation_expired=True)
-                opening_id = submission.opening_id
-                opening = search.find_opening(conn, opening_id)
-                interview.invite(conn, opening, submission, date, time, zone, clock(), generate_plan)
-        except evidence.InvalidCitation as error:
-            return templates.TemplateResponse(request, "citation_error.html", {
-                "opening": opening,
-                "claim": str(error),
-                "message": "План не сохранён",
-            })
-        except interview.InvalidInvitation as error:
-            return show_dashboard(request, {
-                "opening_id": opening_id, "message": str(error),
-                "date": date, "time": time, "zone": zone,
-            })
-        return RedirectResponse(f"/#interview-{opening_id}", status_code=303)
-
-    @app.post("/openings/{opening_id}/draft")
-    def prepare_draft(request: Request, opening_id: str):
-        try:
-            with connect() as conn:
-                opening = search.find_opening(conn, opening_id)
-                if not opening:
-                    raise HTTPException(404, "Вакансия не найдена")
-                if application.prepare(conn, opening, generate_draft):
-                    channel(conn, messages.Message("review", opening.id, 1))
-        except evidence.InvalidCitation as error:
-            return templates.TemplateResponse(request, "citation_error.html", {
-                "opening": opening,
-                "claim": str(error),
-                "message": "Черновик не сохранён",
-            })
-        return RedirectResponse(f"/#draft-{opening_id}", status_code=303)
-
-    def review_result(draft_id: UUID, opening_id: str | None, version: int):
-        if not opening_id:
-            return RedirectResponse(f"/telegram?unavailable={draft_id}#review-notice", status_code=303)
-        return RedirectResponse(f"/telegram#review-{opening_id}-{version}", status_code=303)
-
-    @app.get("/drafts/{draft_id}/{version}/edit")
-    def edit(request: Request, draft_id: UUID, version: int):
-        with connect() as conn:
-            draft = application.lock_current(conn, draft_id, version)
-            if not draft:
-                return review_result(draft_id, None, version)
-            opening = search.find_opening(conn, draft.opening_id)
-        return templates.TemplateResponse(request, "edit.html", {
-            "opening": opening,
-            "draft": draft,
-        })
-
-    @app.post("/drafts/{draft_id}/{version}/edit")
-    def save_edit(
-        draft_id: UUID, version: int, resume: str = Form(), cover_letter: str = Form()
-    ):
-        with connect() as conn:
-            saved = application.revise(conn, draft_id, version, resume, cover_letter)
-            if not saved:
-                return review_result(draft_id, None, version)
-            opening_id, saved_version = saved
-            channel(conn, messages.Message("review", opening_id, saved_version))
-        return review_result(draft_id, opening_id, saved_version)
-
-    @app.post("/drafts/{draft_id}/{version}/reject")
-    def reject(draft_id: UUID, version: int):
-        with connect() as conn:
-            opening_id = application.reject(conn, draft_id, version)
-        return review_result(draft_id, opening_id, version)
-
-    @app.post("/drafts/{draft_id}/{version}/approve")
-    def approve(draft_id: UUID, version: int):
-        with connect() as conn:
-            opening_id = application.approve(conn, draft_id, version, clock, deliver)
-        return review_result(draft_id, opening_id, version)
-
-    @app.post("/search")
-    def start_search():
-        with connect() as conn:
-            search.run_search(conn, source)
-            channel(conn, messages.Message("search"))
-        return RedirectResponse("/", status_code=303)
+    search_web.register_routes(app, connect, source, channel)
+    application_web.register_routes(app, connect, templates, channel, generate_draft, clock, deliver)
+    interview_web.register_routes(app, connect, templates, show_dashboard, generate_plan, clock)
 
     @app.get("/telegram")
     def telegram(request: Request, unavailable: UUID | None = None):

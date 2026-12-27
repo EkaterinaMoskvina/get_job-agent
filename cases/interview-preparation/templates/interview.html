@@ -1,0 +1,9 @@
+<section class="interview" id="interview-{{ opening.id }}">
+  {% if opening.id in plans %}
+    {% set plan = plans[opening.id] %}
+    {% set submission = submissions[opening.id] %}
+    {% include "plan.html" %}
+  {% else %}
+    {% include "invitation.html" %}
+  {% endif %}
+</section>

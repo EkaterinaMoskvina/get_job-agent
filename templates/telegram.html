@@ -4,29 +4,11 @@
   <h1>Имитация Telegram</h1>
   <p>Все сообщения остаются в демо. Бот не подключён.</p>
   {% if unavailable %}
-    <aside id="review-notice" class="panel notification" role="status">
-      <strong>Действие не выполнено</strong>
-      {% if latest %}
-        {% if latest.pending %}
-          <p>Эта версия устарела. Ничего не отправлено. Проверь последнюю версию.</p>
-        {% elif latest.submitted %}
-          <p>Имитация отправки уже завершена. Повторной отправки не было.</p>
-        {% else %}
-          <p>Отклонённый черновик закрыт. Ничего не отправлено.</p>
-        {% endif %}
-        <a href="#review-{{ latest.opening_id }}-{{ latest.version }}">{{ openings[latest.opening_id].employer }} · Версия {{ latest.version }}</a>
-      {% else %}
-        <p>Черновик больше недоступен.</p>
-      {% endif %}
-    </aside>
+    {% include "review_notice.html" %}
   {% endif %}
   {% for message in messages %}
     {% if message.kind == "search" %}
-      <article class="panel notification">
-        <h2>Поиск завершён</h2>
-        <p>Результаты готовы. Сравни условия и доход за час личной работы.</p>
-        <a href="/">Посмотреть вакансии</a>
-      </article>
+      {% include "search_message.html" %}
     {% elif message.kind == "review" %}
       {% set opening = openings[message.opening_id] %}
       {% set draft = versions[message.opening_id, message.version] %}
