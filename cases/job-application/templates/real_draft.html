@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Черновик отклика{% endblock %}
+{% block content %}
+  {% set base = "/jobs/" ~ opening.id ~ "/drafts" %}
+  <div class="heading">
+    <a href="/jobs/{{ opening.id }}">← {{ opening.title or "Вакансия" }}</a>
+    <a href="{{ base }}">Сравнить резюме</a>
+  </div>
+  <h1>Черновик отклика</h1>
+  <section class="panel editor">
+    <div class="heading">
+      <h2>{{ choice.profile.name }}</h2>
+      <strong>Версия {{ draft.version }}</strong>
+    </div>
+    {% if choice.missing %}
+      <p>Без подтверждения в исходном резюме — {{ choice.missing[:15]|join(", ") }}{% if choice.missing|length > 15 %}…{% else %}.{% endif %} Проверь по тексту вакансии.</p>
+    {% endif %}
+    <details>
+      <summary>Исходное резюме</summary>
+      <p class="resume original">{{ choice.profile.text }}</p>
+    </details>
+    <details>
+      <summary>Объявление · {{ opening.source }}</summary>
+      <p class="resume">{{ opening.original }}</p>
+    </details>
+  </section>
+  {% if draft.version == latest and not opening.expired %}
+    <form class="panel editor" method="post" action="{{ base }}/{{ latest }}">
+      <h2>Проверь формулировки</h2>
+      <p>Проверь совпадения и уточни детали. Приложение ничего не отправляет работодателю.</p>
+      {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+      <label>Резюме<textarea name="resume" rows="12" required>{{ edits.resume }}</textarea></label>
+      <label>Сопроводительное письмо<textarea name="letter" rows="8" required>{{ edits.letter }}</textarea></label>
+      <div><button>Сохранить новую версию</button></div>
+    </form>
+  {% else %}
+    <section class="panel editor">
+      <h2>Резюме</h2>
+      <p class="resume">{{ draft.resume }}</p>
+      <h2>Сопроводительное письмо</h2>
+      <p class="resume">{{ draft.letter }}</p>
+    </section>
+  {% endif %}
+  <section class="panel editor">
+    <h2>Сохранённая версия {{ draft.version }}</h2>
+    <p>Файлы TXT содержат только сохранённый текст. Скачивание не отмечает отправку.</p>
+    <div class="actions">
+      <a class="button secondary" href="{{ base }}/{{ draft.version }}/resume.txt">Скачать резюме</a>
+      <a class="button secondary" href="{{ base }}/{{ draft.version }}/letter.txt">Скачать письмо</a>
+    </div>
+    {% if latest > 1 %}
+      <nav aria-label="История версий">
+        {% for number in range(latest, 0, -1) %}
+          <a href="{{ base }}/{{ number }}"{% if number == draft.version %} aria-current="page"{% endif %}>Версия {{ number }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+  </section>
+{% endblock %}

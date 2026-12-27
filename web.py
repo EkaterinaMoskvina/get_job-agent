@@ -14,6 +14,7 @@ from psycopg.rows import dict_row
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import messages
+from cases import real_drafts, real_drafts_web
 from cases import application, application_web, evidence, interview, interview_web
 from cases import feeds, feeds_web
 from cases import openings, openings_web, resumes, resumes_web, search, search_web
@@ -58,6 +59,7 @@ def create_app(
             openings.expire(conn, clock())
             application.initialize(conn)
             resumes.initialize(conn)
+            real_drafts.initialize(conn)
             interview.initialize(conn)
             messages.initialize(conn)
         yield
@@ -123,6 +125,7 @@ def create_app(
 
     openings_web.register_routes(app, connect, templates)
     feeds_web.register_routes(app, connect, templates, fetch_feed, clock)
+    real_drafts_web.register_routes(app, connect, templates)
     resumes_web.register_routes(app, connect, templates)
     search_web.register_routes(app, connect, source, channel)
     application_web.register_routes(app, connect, templates, channel, generate_draft, clock, deliver)
