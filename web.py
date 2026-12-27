@@ -14,7 +14,8 @@ from psycopg.rows import dict_row
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import messages
-from cases import application, application_web, evidence, interview, interview_web, openings, openings_web, search, search_web
+from cases import application, application_web, evidence, interview, interview_web
+from cases import openings, openings_web, resumes, resumes_web, search, search_web
 
 ROOT = Path(__file__).parent
 templates = Jinja2Templates(directory=[
@@ -52,6 +53,7 @@ def create_app(
             search.initialize(conn)
             openings.initialize(conn)
             application.initialize(conn)
+            resumes.initialize(conn)
             interview.initialize(conn)
             messages.initialize(conn)
         yield
@@ -116,6 +118,7 @@ def create_app(
         return RedirectResponse("/", status_code=303)
 
     openings_web.register_routes(app, connect, templates)
+    resumes_web.register_routes(app, connect, templates)
     search_web.register_routes(app, connect, source, channel)
     application_web.register_routes(app, connect, templates, channel, generate_draft, clock, deliver)
     interview_web.register_routes(app, connect, templates, show_dashboard, generate_plan, clock)
