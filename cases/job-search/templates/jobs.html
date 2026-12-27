@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Мои вакансии{% endblock %}
+{% block content %}
+  <div class="heading">
+    <h1>Мои вакансии <span class="count">{{ jobs | length }}</span></h1>
+    {% if jobs %}<a class="button" href="#add">Добавить вакансию</a>{% endif %}
+  </div>
+  {% for opening in jobs %}
+    <article class="panel">
+      <div class="heading">
+        <div>
+          <p class="employer">{{ opening.employer or opening.source }}</p>
+          <h2><a href="/jobs/{{ opening.id }}">{{ opening.title or opening.original | truncate(80) }}</a></h2>
+        </div>
+        {% if opening.pay %}<strong class="pay">{{ opening.pay }}</strong>{% endif %}
+      </div>
+      <p class="ranking">{{ [opening.remote, opening.geography] | select | join(' · ') }}</p>
+    </article>
+  {% endfor %}
+  <form class="panel editor" id="add" method="post" action="/jobs/review">
+    {% if error %}<p role="alert" class="warning">{{ error }}</p>{% endif %}
+    <h2>Добавить вакансию из поста</h2>
+    <p>Скопируй объявление из Telegram или другого источника. Перед сохранением ты сможешь проверить и исправить данные.</p>
+    <div class="materials">
+      <label>Источник<input type="text" name="source" value="{{ post.source if post else 'Telegram' }}" required></label>
+      <label>Ссылка <small>необязательно</small><input type="url" name="link" value="{{ post.link if post else '' }}" placeholder="https://"></label>
+    </div>
+    <label>Текст объявления<textarea name="original" rows="8" required>{{ post.original if post else '' }}</textarea></label>
+    <div class="actions"><button>Проверить вакансию</button><small>Ссылка не открывается автоматически.</small></div>
+  </form>
+{% endblock %}

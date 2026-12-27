@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Проверка вакансии{% endblock %}
+{% block content %}
+  <h1>Проверь вакансию</h1>
+  <p>Мы разобрали строки с подписями. Исправь неточности и оставь поле пустым, если в посте нет ответа.</p>
+  <form class="materials" method="post" action="/jobs">
+    <section class="panel editor job-source">
+      <h2>Объявление</h2>
+      <label>Источник<input type="text" name="source" value="{{ source }}" required></label>
+      <label>Ссылка <small>необязательно</small><input type="url" name="link" value="{{ link }}"></label>
+      <label>Исходный текст<textarea name="original" rows="18" readonly>{{ original }}</textarea></label>
+    </section>
+    <section class="panel editor">
+      <h2>Карточка вакансии</h2>
+      {% for name, label in labels.items() %}
+        <label>{{ label }}
+          {% if name in ("duties", "requirements") %}
+            <textarea name="{{ name }}" rows="4">{{ values.get(name, "") }}</textarea>
+          {% else %}
+            <input type="text" name="{{ name }}" value="{{ values.get(name, '') }}">
+          {% endif %}
+        </label>
+      {% endfor %}
+      <div class="actions"><button>Сохранить вакансию</button><a href="/jobs">Отмена</a></div>
+    </section>
+  </form>
+{% endblock %}

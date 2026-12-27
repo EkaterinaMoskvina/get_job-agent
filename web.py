@@ -7,14 +7,14 @@ from uuid import UUID
 
 import psycopg
 from fastapi import FastAPI, Form, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from psycopg.rows import dict_row
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import messages
-from cases import application, application_web, evidence, interview, interview_web, search, search_web
+from cases import application, application_web, evidence, interview, interview_web, openings, openings_web, search, search_web
 
 ROOT = Path(__file__).parent
 templates = Jinja2Templates(directory=[
@@ -50,12 +50,25 @@ def create_app(
     async def lifespan(app):
         with connect() as conn:
             search.initialize(conn)
+            openings.initialize(conn)
             application.initialize(conn)
             interview.initialize(conn)
             messages.initialize(conn)
         yield
 
     app = FastAPI(lifespan=lifespan)
+
+    @app.middleware("http")
+    async def protect_local_forms(request: Request, call_next):
+        if request.method not in {"GET", "HEAD", "OPTIONS"}:
+            origin = request.headers.get("origin")
+            site = request.headers.get("sec-fetch-site")
+            if (origin is not None and origin != str(request.base_url).rstrip("/")) or (
+                site is not None and site != "same-origin"
+            ):
+                return PlainTextResponse("Открой форму в локальном приложении.", status_code=403)
+        return await call_next(request)
+
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
     app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
@@ -102,6 +115,7 @@ def create_app(
         reset_token = secrets.token_urlsafe()
         return RedirectResponse("/", status_code=303)
 
+    openings_web.register_routes(app, connect, templates)
     search_web.register_routes(app, connect, source, channel)
     application_web.register_routes(app, connect, templates, channel, generate_draft, clock, deliver)
     interview_web.register_routes(app, connect, templates, show_dashboard, generate_plan, clock)

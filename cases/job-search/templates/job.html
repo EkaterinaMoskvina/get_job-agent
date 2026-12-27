@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ opening.title or "Вакансия" }}{% endblock %}
+{% block content %}
+  <a href="/jobs">← Мои вакансии</a>
+  {% if request.query_params.get("duplicate") == "1" %}
+    <p role="status">Вакансия уже сохранена. Открыта прежняя карточка, данные в ней не изменились.</p>
+  {% endif %}
+  <article class="panel editor">
+    <div>
+      <p class="employer">{{ opening.employer or "Компания не указана" }}</p>
+      <h1>{{ opening.title or "Должность не указана" }}</h1>
+    </div>
+    <dl class="requirements">
+      {% for name, label in labels.items() if name not in ("title", "employer") %}
+        <div><dt>{{ label }}</dt><dd class="resume">{{ opening[name] or "Не указано" }}</dd></div>
+      {% endfor %}
+    </dl>
+    <h2>Исходный текст · {{ opening.source }}</h2>
+    {% if opening.link %}
+      <a href="{{ opening.link }}" rel="noreferrer noopener" target="_blank">Открыть объявление</a>
+    {% endif %}
+    <p class="resume original">{{ opening.original }}</p>
+  </article>
+{% endblock %}
