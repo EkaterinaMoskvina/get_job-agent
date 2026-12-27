@@ -52,8 +52,13 @@ def submission(conn, opening_id: UUID) -> Submission | None:
     return Submission(**row) if row else None
 
 
-def record_submission(conn, opening_id, version, now, topics) -> bool:
+def lock_opening(conn, opening_id):
+    # Serialize edits and submission checks for the same opening.
     conn.execute("SELECT id FROM real_openings WHERE id = %s FOR UPDATE", (opening_id,))
+
+
+def record_submission(conn, opening_id, version, now, topics) -> bool:
+    lock_opening(conn, opening_id)
     if recorded := submission(conn, opening_id):
         return recorded.version == version
     latest = get(conn, opening_id)
@@ -78,8 +83,7 @@ def get(conn, opening_id: UUID, version: int | None = None) -> Draft | None:
 
 
 def append(conn, opening_id, expected, resume_id, resume, letter) -> Draft | None:
-    # Serialize edits and submission checks for the same opening.
-    conn.execute("SELECT id FROM real_openings WHERE id = %s FOR UPDATE", (opening_id,))
+    lock_opening(conn, opening_id)
     current = get(conn, opening_id)
     if expected != (current.version if current else 0):
         return None

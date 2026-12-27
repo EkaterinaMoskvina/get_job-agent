@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import PlainTextResponse, RedirectResponse
 
-from cases import interview, openings, real_drafts, real_interview, resumes, tailoring
+from cases import openings, real_drafts, real_interview, real_interview_web, resumes, tailoring
 
 
 def register_routes(app: FastAPI, connect, templates, clock):
@@ -37,11 +37,14 @@ def register_routes(app: FastAPI, connect, templates, clock):
                 raise HTTPException(404, "Резюме не найдено")
             resume, letter = tailoring.prepare(opening, tailoring.compare(opening, profile))
             draft = real_drafts.append(conn, opening_id, expected, resume_id, resume, letter)
-        return saved(request, opening_id, draft)
+        return after_save(request, opening_id, draft)
 
-    def saved(request, opening_id, draft):
+    def draft_conflict(request, opening_id):
+        return templates.TemplateResponse(request, "draft_conflict.html", {"opening_id": opening_id})
+
+    def after_save(request, opening_id, draft):
         if not draft:
-            return templates.TemplateResponse(request, "draft_conflict.html", {"opening_id": opening_id})
+            return draft_conflict(request, opening_id)
         return RedirectResponse(f"/jobs/{opening_id}/drafts/{draft.version}", status_code=303)
 
     @app.get("/jobs/{opening_id:uuid}/drafts/{version:int}")
@@ -79,7 +82,7 @@ def register_routes(app: FastAPI, connect, templates, clock):
                 raise HTTPException(409, "Срок вакансии истёк")
             previous = read(conn, opening_id, version)
             draft = real_drafts.append(conn, opening_id, version, previous.resume_id, resume, letter)
-        return saved(request, opening_id, draft)
+        return after_save(request, opening_id, draft)
 
     @app.get("/jobs/{opening_id:uuid}/drafts/{version:int}/submission")
     def confirm(request: Request, opening_id: UUID, version: int):
@@ -89,7 +92,7 @@ def register_routes(app: FastAPI, connect, templates, clock):
             if real_drafts.submission(conn, opening_id):
                 return RedirectResponse(f"/jobs/{opening_id}/submission", status_code=303)
             if opening.expired or real_drafts.get(conn, opening_id) != draft:
-                return saved(request, opening_id, None)
+                return draft_conflict(request, opening_id)
         return templates.TemplateResponse(request, "real_submission.html", {
             "opening": opening, "draft": draft,
         })
@@ -103,7 +106,7 @@ def register_routes(app: FastAPI, connect, templates, clock):
             if opening.expired or not real_drafts.record_submission(
                 conn, opening_id, version, clock(), real_interview.topics(opening, draft, profile)
             ):
-                return saved(request, opening_id, None)
+                return draft_conflict(request, opening_id)
         return RedirectResponse(f"/jobs/{opening_id}/submission", status_code=303)
 
     @app.get("/jobs/{opening_id:uuid}/submission")
@@ -116,30 +119,13 @@ def register_routes(app: FastAPI, connect, templates, clock):
             submitted = real_drafts.submission(conn, opening_id)
             if not submitted:
                 raise HTTPException(404, "Отклик ещё не отмечен")
-            plan = real_interview.get(conn, opening_id)
-        now = clock()
+            context = real_interview_web.plan_context(conn, opening_id, clock())
         return templates.TemplateResponse(request, "real_submission.html", {
-            "opening": opening, "draft": submitted, "plan": plan, "now": now,
-            "zones": interview.ZONES, "error": error, "entered": entered or {},
-            "urgent": plan and (plan.starts_at - now).total_seconds() < 86400,
+            "opening": opening, "draft": submitted, "error": error, "entered": entered or {},
+            **context,
         })
 
-    @app.post("/jobs/{opening_id:uuid}/invitation")
-    def invite(request: Request, opening_id: UUID, date: str = Form(""),
-               time: str = Form(""), zone: str = Form("")):
-        try:
-            with connect() as conn:
-                submitted = real_drafts.submission(conn, opening_id)
-                if not submitted:
-                    raise HTTPException(404, "Отклик ещё не отмечен")
-                if not real_interview.get(conn, opening_id):
-                    start = interview.interview_time(date, time, zone, clock())
-                    real_interview.save(conn, opening_id, start, zone)
-        except interview.InvalidInvitation as error:
-            return show_receipt(request, opening_id, str(error), {
-                "date": date, "time": time, "zone": zone,
-            })
-        return RedirectResponse(f"/jobs/{opening_id}/submission#interview", status_code=303)
+    real_interview_web.register_routes(app, connect, clock, show_receipt)
 
     @app.get("/jobs/{opening_id:uuid}/drafts/{version:int}/{document}.txt")
     def download(opening_id: UUID, version: int, document: str):
