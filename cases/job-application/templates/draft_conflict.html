@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Версия устарела{% endblock %}
+{% block content %}
+  <p role="alert">Версия устарела. Изменения не сохранены.</p>
+  <a href="/jobs/{{ opening_id }}/drafts">Вернуться к выбору резюме и последней версии</a>
+{% endblock %}
