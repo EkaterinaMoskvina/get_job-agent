@@ -48,6 +48,13 @@
       <a class="button secondary" href="{{ base }}/{{ draft.version }}/resume.txt">Скачать резюме</a>
       <a class="button secondary" href="{{ base }}/{{ draft.version }}/letter.txt">Скачать письмо</a>
     </div>
+    {% if submitted %}
+      <p>Отклик отмечен для версии {{ submitted.version }}. Новые правки его не изменят.</p>
+      <a href="/jobs/{{ opening.id }}/submission">Мой отклик и собеседование</a>
+    {% elif draft.version == latest and not opening.expired and not error %}
+      <p>Уже отправила документы сама? Сверь их с сохранённой версией. Несохранённые правки в неё не входят.</p>
+      <a href="{{ base }}/{{ draft.version }}/submission">Проверить отправленную версию</a>
+    {% endif %}
     {% if latest > 1 %}
       <nav aria-label="История версий">
         {% for number in range(latest, 0, -1) %}

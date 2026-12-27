@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Мой отклик{% endblock %}
+{% block content %}
+  {% set job = "/jobs/" ~ opening.id %}
+  {% set version = job ~ "/drafts/" ~ draft.version %}
+  <div class="heading">
+    <a href="{{ job }}">К вакансии</a>
+    <a href="{{ version }}">К черновику</a>
+  </div>
+  <h1>{{ opening.title or "Вакансия" }}{% if opening.employer %} · {{ opening.employer }}{% endif %}</h1>
+  <section class="panel receipt">
+    <div class="heading">
+      <h2>{{ "Отклик отмечен" if draft.recorded_at else "Сверь отправленные документы" }} · Версия {{ draft.version }}</h2>
+      {% if draft.recorded_at %}
+        <time datetime="{{ draft.recorded_at.isoformat() }}">{{ draft.recorded_at.strftime("%d.%m.%Y %H:%M %Z") }}</time>
+      {% endif %}
+    </div>
+    <div class="materials">
+      <section>
+        <h3>Резюме</h3>
+        <p class="resume">{{ draft.resume }}</p>
+        <a href="{{ version }}/resume.txt">Скачать резюме</a>
+      </section>
+      <section>
+        <h3>Сопроводительное письмо</h3>
+        <p class="cover-letter">{{ draft.letter }}</p>
+        <a href="{{ version }}/letter.txt">Скачать письмо</a>
+      </section>
+    </div>
+    {% if not draft.recorded_at %}
+      <form class="editor" method="post" action="{{ version }}/submission">
+        <p>Подтверди, только если уже отправила именно эти документы работодателю сама.
+           Заменить отмеченную версию нельзя. Приложение ничего не отправит.</p>
+        <div><button>Я откликнулась</button></div>
+      </form>
+    {% endif %}
+  </section>
+  {% if draft.recorded_at %}
+    <section class="panel" id="interview">
+      {% include "real_interview.html" %}
+    </section>
+  {% endif %}
+{% endblock %}

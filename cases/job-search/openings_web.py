@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from cases import openings
+from cases import openings, real_drafts
 
 
 def register_routes(app: FastAPI, connect, templates):
@@ -52,8 +52,10 @@ def register_routes(app: FastAPI, connect, templates):
     def job(request: Request, opening_id: UUID):
         with connect() as conn:
             opening = openings.get(conn, opening_id)
+            submitted = real_drafts.submission(conn, opening_id)
         if not opening:
             raise HTTPException(404, "Вакансия не найдена")
         return templates.TemplateResponse(request, "job.html", {
             "opening": opening, "labels": openings.LABELS,
+            "submitted": submitted,
         })

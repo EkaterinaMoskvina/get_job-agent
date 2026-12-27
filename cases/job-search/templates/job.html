@@ -2,6 +2,9 @@
 {% block title %}{{ opening.title or "Вакансия" }}{% endblock %}
 {% block content %}
   <a href="/jobs">← Мои вакансии</a>
+  {% if submitted %}
+    <p><a class="button" href="/jobs/{{ opening.id }}/submission">Мой отклик и собеседование</a></p>
+  {% endif %}
   {% if request.query_params.get("duplicate") == "1" %}
     <p role="status">Вакансия уже сохранена. Открыта прежняя карточка, данные в ней не изменились.</p>
   {% endif %}
