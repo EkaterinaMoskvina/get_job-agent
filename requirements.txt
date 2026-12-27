@@ -7,3 +7,5 @@ python-multipart==0.0.37
 tzdata==2026.6
 defusedxml==0.7.1
 pypdf==7.4.2
+playwright==1.66.1
+beautifulsoup4==4.15.0

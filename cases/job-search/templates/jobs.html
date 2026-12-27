@@ -5,6 +5,7 @@
     <h1>Мои вакансии <span class="count">{{ jobs | length }}</span></h1>
     {% if jobs %}<a class="button" href="#add">Добавить вакансию</a>{% endif %}
   </div>
+  <p><a class="button" href="/jobs/find">Найти удалённые вакансии</a></p>
   {% for opening in jobs %}
     <article class="panel">
       <div class="heading">

@@ -15,6 +15,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import messages
 from cases import application, application_web, evidence, interview, interview_web
+from cases import feeds, feeds_web
 from cases import openings, openings_web, resumes, resumes_web, search, search_web
 
 ROOT = Path(__file__).parent
@@ -35,6 +36,7 @@ def create_app(
     database_url: str | None = None,
     *,
     source: search.OpeningSource = search.synthetic_openings,
+    fetch_feed=feeds.fetch,
     channel: messages.MessageChannel = messages.simulated_telegram,
     generate_draft: application.DraftGenerator = application.prepared_claims,
     generate_plan: interview.PlanGenerator = interview.prepared_practice,
@@ -52,6 +54,8 @@ def create_app(
         with connect() as conn:
             search.initialize(conn)
             openings.initialize(conn)
+            feeds.initialize(conn)
+            openings.expire(conn, clock())
             application.initialize(conn)
             resumes.initialize(conn)
             interview.initialize(conn)
@@ -118,6 +122,7 @@ def create_app(
         return RedirectResponse("/", status_code=303)
 
     openings_web.register_routes(app, connect, templates)
+    feeds_web.register_routes(app, connect, templates, fetch_feed, clock)
     resumes_web.register_routes(app, connect, templates)
     search_web.register_routes(app, connect, source, channel)
     application_web.register_routes(app, connect, templates, channel, generate_draft, clock, deliver)

@@ -19,6 +19,9 @@
     {% if opening.link %}
       <a href="{{ opening.link }}" rel="noreferrer noopener" target="_blank">Открыть объявление</a>
     {% endif %}
+    {% if opening.application_link %}
+      <a href="{{ opening.application_link }}" rel="noreferrer noopener" target="_blank">Открыть страницу отклика</a>
+    {% endif %}
     <p class="resume original">{{ opening.original }}</p>
   </article>
 {% endblock %}

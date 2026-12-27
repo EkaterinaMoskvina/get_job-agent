@@ -20,6 +20,8 @@ class Opening:
     geography: str = ""
     pay: str = ""
     id: UUID = field(default_factory=uuid4)
+    application_link: str = ""
+    expired: bool = False
 
 
 LABELS = {
@@ -84,7 +86,7 @@ def safe_link(link: str) -> bool:
 def validation_error(opening: Opening) -> str | None:
     if not opening.source.strip() or not opening.original.strip():
         return "Заполни источник и текст объявления."
-    if opening.link and not safe_link(opening.link):
+    if any(link and not safe_link(link) for link in (opening.link, opening.application_link)):
         return "Укажи ссылку http:// или https:// без логина и пароля или оставь поле пустым."
     if any("\0" in str(value) for value in asdict(opening).values()):
         return "Удали нулевые символы из текста."
@@ -103,32 +105,56 @@ def initialize(conn):
     """)
 
 
-COLUMNS = "id, source, original, link, title, employer, duties, requirements, remote, geography, pay"
+    conn.execute("""
+        ALTER TABLE real_openings
+            ADD COLUMN IF NOT EXISTS application_link text NOT NULL DEFAULT '',
+            ADD COLUMN IF NOT EXISTS feed_key text UNIQUE,
+            ADD COLUMN IF NOT EXISTS expires_at timestamptz,
+            ADD COLUMN IF NOT EXISTS expired boolean NOT NULL DEFAULT false
+    """)
+
+
+COLUMNS = ("id, source, original, link, title, employer, duties, requirements, "
+           "remote, geography, pay, application_link, expired")
+
+
+def expire(conn, now=None):
+    # Keep the local ID so application history remains reachable.
+    conn.execute("""
+        UPDATE real_openings SET expired = true, title = 'Срок вакансии истёк',
+            original = '', employer = '', duties = '', requirements = '', remote = '',
+            geography = '', pay = '', application_link = '', link = '', feed_key = NULL
+        WHERE NOT expired AND expires_at <= COALESCE(%s, now())
+    """, (now,))
 
 
 def list_openings(conn) -> list[Opening]:
+    expire(conn)
     rows = conn.execute(f"SELECT {COLUMNS} FROM real_openings ORDER BY created_at DESC, id")
     return [Opening(**row) for row in rows]
 
 
 def get(conn, opening_id: UUID) -> Opening | None:
+    expire(conn)
     row = conn.execute(f"SELECT {COLUMNS} FROM real_openings WHERE id = %s", (opening_id,)).fetchone()
     return Opening(**row) if row else None
 
 
-def save(conn, opening: Opening) -> tuple[UUID, bool]:
+def save(conn, opening: Opening, *, feed_key=None, expires_at=None) -> tuple[UUID, bool]:
     if error := validation_error(opening):
         raise ValueError(error)
     # A provider may reuse a description for multiple positions with distinct URLs.
     identity = "url:" + opening.link if opening.link else "text:" + " ".join(opening.original.split())
     key = hashlib.sha256(identity.encode()).digest()
     inserted = conn.execute(f"""
-        INSERT INTO real_openings ({COLUMNS}, identity_key) VALUES (
+        INSERT INTO real_openings ({COLUMNS}, identity_key, feed_key, expires_at) VALUES (
             %(id)s, %(source)s, %(original)s, %(link)s, %(title)s, %(employer)s, %(duties)s,
-            %(requirements)s, %(remote)s, %(geography)s, %(pay)s, %(key)s
-        ) ON CONFLICT (identity_key) DO NOTHING RETURNING id
-    """, asdict(opening) | {"key": key}).fetchone()
+            %(requirements)s, %(remote)s, %(geography)s, %(pay)s, %(application_link)s,
+            %(expired)s, %(key)s, %(feed_key)s, %(expires_at)s
+        ) ON CONFLICT DO NOTHING RETURNING id
+    """, asdict(opening) | {"key": key, "feed_key": feed_key, "expires_at": expires_at}).fetchone()
     if inserted:
         return inserted["id"], True
-    existing = conn.execute("SELECT id FROM real_openings WHERE identity_key = %s", (key,))
+    existing = conn.execute("SELECT id FROM real_openings WHERE identity_key = %s OR feed_key = %s",
+                            (key, feed_key))
     return existing.fetchone()["id"], False
