@@ -29,18 +29,36 @@ def local_database(directory: Path, port: int):
         run("initdb", "--no-locale", "-E", "UTF8", "-U", "postgres",
             "--auth=scram-sha-256", f"--pwfile={key}")
 
-    started = not (data / "postmaster.pid").exists() or (
-        run("pg_ctl", "status", "-s", check=False).returncode != 0
-    )
+    def server_pid():
+        try:
+            with (data / "postmaster.pid").open("rb") as file:
+                return file.readline().strip()
+        except FileNotFoundError:
+            return None
+
+    def running():
+        status = run("pg_ctl", "status", "-s", check=False)
+        if status.returncode == 3:  # PostgreSQL is not running.
+            return False
+        status.check_returncode()
+        return True
+
+    started = not server_pid() or not running()
     if started:
         run("pg_ctl", "start", "-w", "-l", directory / "postgres.log",
             "-o", f"-h 127.0.0.1 -p {port}")
+        owned_pid = server_pid()
     try:
         password = key.read_text(encoding="ascii").strip()
         yield f"postgresql://postgres:{password}@127.0.0.1:{port}/postgres"
     finally:
-        if started:
-            run("pg_ctl", "stop", "-m", "fast", "-w")
+        # On Windows Ctrl+C can reach PostgreSQL before the web server exits.
+        if started and owned_pid and server_pid() == owned_pid and running():
+            try:
+                run("pg_ctl", "stop", "-m", "fast", "-w")
+            except subprocess.CalledProcessError:
+                if server_pid() or running():
+                    raise
 
 
 def main():
