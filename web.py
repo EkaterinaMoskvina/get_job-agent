@@ -14,6 +14,7 @@ from psycopg.rows import dict_row
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import messages
+from cases import resumes, resumes_web
 from cases import application, application_web, evidence, interview, interview_web, search, search_web
 
 ROOT = Path(__file__).parent
@@ -51,6 +52,7 @@ def create_app(
         with connect() as conn:
             search.initialize(conn)
             application.initialize(conn)
+            resumes.initialize(conn)
             interview.initialize(conn)
             messages.initialize(conn)
         yield
@@ -102,6 +104,7 @@ def create_app(
         reset_token = secrets.token_urlsafe()
         return RedirectResponse("/", status_code=303)
 
+    resumes_web.register_routes(app, connect, templates)
     search_web.register_routes(app, connect, source, channel)
     application_web.register_routes(app, connect, templates, channel, generate_draft, clock, deliver)
     interview_web.register_routes(app, connect, templates, show_dashboard, generate_plan, clock)
