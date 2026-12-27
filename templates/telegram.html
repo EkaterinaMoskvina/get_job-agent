@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Telegram{% endblock %}
+{% block content %}
+  <h1>Имитация Telegram</h1>
+  <p>Все сообщения остаются в демо. Бот не подключён.</p>
+  {% if unavailable %}
+    {% include "review_notice.html" %}
+  {% endif %}
+  {% for message in messages %}
+    {% if message.kind == "search" %}
+      {% include "search_message.html" %}
+    {% elif message.kind == "review" %}
+      {% set opening = openings[message.opening_id] %}
+      {% set draft = versions[message.opening_id, message.version] %}
+      {% set current = drafts[message.opening_id] %}
+      {% set receipt = submissions.get(message.opening_id) %}
+      {% if receipt and receipt.version == message.version %}
+        {% include "receipt.html" %}
+      {% else %}
+        {% include "review.html" %}
+      {% endif %}
+    {% endif %}
+  {% else %}
+    <div class="panel notification">
+      <h2>Здесь пока нет сообщений</h2>
+      <p>Начни поиск, чтобы получить первое уведомление.</p>
+      <a href="/">Перейти к поиску</a>
+    </div>
+  {% endfor %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% from "materials.html" import materials %}
+{% set outdated = draft.version != current.version %}
+<article class="panel review" id="review-{{ opening.id }}-{{ draft.version }}">
+  <div class="heading">
+    <div>
+      <p class="employer">{{ opening.employer }}</p>
+      <h2>{{ opening.title }}</h2>
+    </div>
+    <strong>
+      Версия {{ draft.version }} ·
+      {{ "Устарела" if outdated else draft.status_label }}
+    </strong>
+  </div>
+  {{ materials(draft, draft.edited, "h3", "/#" ~ opening.id ~ "-") }}
+  {% if outdated %}
+    <p>Эти кнопки больше не меняют отклик. <a href="#review-{{ opening.id }}-{{ current.version }}">Перейти к версии {{ current.version }}</a></p>
+  {% elif draft.pending %}
+    <p>Отправка имитируется. Работодатель ничего не получит.</p>
+  {% endif %}
+  {% if draft.pending or outdated %}
+    {% set path = "/drafts/" ~ draft.draft_id ~ "/" ~ draft.version %}
+    <div class="actions">
+      <form method="post" action="{{ path }}/approve">
+        <button{% if outdated %} class="secondary"{% endif %}>Одобрить и отправить</button>
+      </form>
+      <form method="get" action="{{ path }}/edit">
+        <button class="secondary">Изменить</button>
+      </form>
+      <form method="post" action="{{ path }}/reject">
+        <button class="secondary">Отклонить</button>
+      </form>
+    </div>
+  {% endif %}
+</article>

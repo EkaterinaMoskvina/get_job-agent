@@ -1,0 +1,25 @@
+{% from "materials.html" import materials %}
+<section class="draft" id="draft-{{ opening.id }}">
+  <div class="heading">
+    <h3>{{ "Отклик" if draft.submitted else "Черновик отклика" }} · Версия {{ draft.version }}</h3>
+    {% if draft.submitted %}
+      <a href="/telegram#review-{{ opening.id }}-{{ draft.version }}">{{ draft.status_label }} · Посмотреть квитанцию</a>
+    {% else %}
+      <strong>{{ draft.status_label }}</strong>
+    {% endif %}
+  </div>
+  <p>{{ opening.employer }} · {{ opening.title }}</p>
+  <h4>Как опыт соответствует требованиям</h4>
+  {% set requirements = assessments[opening.id] %}
+  {% include "requirements.html" %}
+  {{ materials(draft, draft.edited, "h4", "#" ~ opening.id ~ "-") }}
+  <h4>Исходное резюме</h4>
+  <ul class="evidence" lang="en">
+    {% for key, entry in base_resume.items() %}
+      <li id="{{ opening.id }}-{{ key }}">{{ entry.text }}</li>
+    {% endfor %}
+  </ul>
+  {% if draft.pending %}
+    <a class="button" href="/telegram#review-{{ opening.id }}-{{ draft.version }}">Проверить в Telegram</a>
+  {% endif %}
+</section>

@@ -5,3 +5,9 @@ private/
 .env
 .env.*
 !.env.example
+
+# Python
+.demo/
+.venv/
+__pycache__/
+.pytest_cache/

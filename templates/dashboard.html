@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="heading">
+    <h1>Вакансии{% if openings %} <span class="count">{{ openings | length }}</span>{% endif %}</h1>
+    {% include "search_form.html" %}
+  </div>
+  <details class="reset"{% if reset_expired %} open{% endif %}>
+    <summary>Сбросить демо</summary>
+    {% if reset_expired %}
+      <p class="warning" role="alert">Страница устарела. Данные сохранены. Подтверди сброс ещё раз, если хочешь начать заново.</p>
+    {% endif %}
+    <form method="post" action="/reset">
+      <input type="hidden" name="token" value="{{ reset_token }}">
+      <p>Удалятся результаты поиска, сообщения, отклики и планы подготовки. Отменить сброс нельзя.</p>
+      <button>Подтвердить сброс</button>
+    </form>
+  </details>
+  {% if invitation_expired %}
+    <p class="warning" role="alert">Приглашение не сохранено. Отклик из этой формы больше недоступен.</p>
+  {% endif %}
+  {% include "search.html" %}
+  {% for opening in openings %}
+    <article class="panel opening" id="opening-{{ opening.id }}">
+      {% include "opening.html" %}
+      {% set draft = drafts.get(opening.id) %}
+      {% if draft %}
+        {% include "draft.html" %}
+        {% if opening.id in submissions %}
+          {% include "interview.html" %}
+        {% endif %}
+      {% else %}
+        {% include "prepare.html" %}
+      {% endif %}
+    </article>
+  {% endfor %}
+  {% if submissions | length > plans | length %}
+    <datalist id="zones">
+      {% for zone in zones %}<option value="{{ zone }}"></option>{% endfor %}
+    </datalist>
+  {% endif %}
+{% endblock %}

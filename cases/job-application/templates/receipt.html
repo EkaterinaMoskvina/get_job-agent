@@ -1,0 +1,13 @@
+{% from "materials.html" import materials %}
+<article class="panel receipt" id="review-{{ receipt.opening_id }}-{{ receipt.version }}">
+  <div class="heading">
+    <strong>{{ draft.status_label }} · Версия {{ receipt.version }}</strong>
+    <time datetime="{{ receipt.submitted_at.isoformat() }}">{{ receipt.submitted_at.astimezone(utc).strftime("%d.%m.%Y %H:%M:%S UTC") }}</time>
+  </div>
+  <p class="employer">{{ receipt.employer }}</p>
+  <h2>{{ receipt.title }}</h2>
+  {{ materials(receipt, draft.edited, "h3") }}
+  <p>Отклик сохранён в демо. Работодатель ничего не получил.</p>
+  <a class="button" href="/#interview-{{ receipt.opening_id }}">Перейти к собеседованию</a>
+  <a href="/#draft-{{ receipt.opening_id }}">Вернуться к вакансии</a>
+</article>

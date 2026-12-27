@@ -1,0 +1,8 @@
+<dl class="requirements">
+  {% for key, support in requirements.items() %}
+    <div>
+      <dt lang="en">{{ key | requirement_label }}</dt>
+      <dd class="{{ support.name | lower }}">{{ support.value }}</dd>
+    </div>
+  {% endfor %}
+</dl>

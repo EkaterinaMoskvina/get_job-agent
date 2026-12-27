@@ -1,0 +1,41 @@
+<div class="heading">
+  <div>
+    <p class="employer">{{ opening.employer }}</p>
+    <h2>{{ opening.title }}</h2>
+  </div>
+  <strong class="pay">USD {{ "{:,}".format(opening.monthly_pay) }} <small>в месяц</small></strong>
+</div>
+<dl class="estimates">
+  <div>
+    <dt>Экономия времени за счёт автоматизации</dt>
+    <dd><strong>{{ "{:g}".format(opening.automation_rate) }}%</strong>
+      <p>Из {{ opening.baseline_hours }} ч в неделю останется {{ opening.remaining_hours }} ч с учётом проверки результатов и исправлений.</p>
+    </dd>
+  </div>
+  <div>
+    <dt>Доход за час личной работы</dt>
+    <dd>
+      USD {{ "{:,}".format(opening.monthly_pay) }} / {{ opening.monthly_hours }} ч =
+      <strong>USD {{ "{:,.2f}".format(opening.effective_hourly_earnings).removesuffix(".00") }}</strong>
+      <p>{{ opening.remaining_hours }} ч × {{ opening.weeks_per_month }} недели = {{ opening.monthly_hours }} ч в месяц</p>
+    </dd>
+  </div>
+</dl>
+<dl class="details">
+  <div>
+    <dt>Обязанности</dt>
+    <dd>{{ opening.duties }}</dd>
+  </div>
+  <div>
+    <dt>Требования</dt>
+    <dd lang="en">{{ opening.requirements | map("requirement_label") | join(", ") }}</dd>
+  </div>
+  <div>
+    <dt>Полностью удалённо</dt>
+    {% if opening.countries %}
+      <dd>Можно работать в поездках между странами из списка — {{ opening.countries | join(", ") }}.</dd>
+    {% else %}
+      <dd class="warning">Правила работы в поездках не указаны</dd>
+    {% endif %}
+  </div>
+</dl>
