@@ -26,7 +26,7 @@ class Collection:
 
     @property
     def active(self):
-        return not self.stopped and self.step < 2
+        return not self.stopped and self.step < len(feeds.PROVIDERS)
 
 
 def register_routes(app, connect, templates, fetch, clock):
@@ -36,6 +36,7 @@ def register_routes(app, connect, templates, fetch, clock):
 
     def show(request, *, advance=False, error=None):
         return templates.TemplateResponse(request, "find.html", {
+            "providers": feeds.PROVIDERS, "page_size": feeds.PAGE_SIZE,
             "run": run, "advance": advance, "error": error,
         })
 
@@ -77,29 +78,22 @@ def register_routes(app, connect, templates, fetch, clock):
                 return show(request)
             current.busy = True
         try:
-            if step == 0:
-                source, url = "Jobicy", feeds.JOBICY
-                params = {"count": 10, "tag": current.keywords}
-                if current.geo:
-                    params["geo"] = current.geo
-            else:
-                source, url = "Himalayas", feeds.HIMALAYAS
-                params = {"q": current.keywords}
-                if current.country:
-                    params["country"] = current.country
+            provider = feeds.PROVIDERS[step]
+            source = provider.name
+            params = provider.params(current.keywords, getattr(current, provider.location))
             with connect() as conn:
                 retry = feeds.reserve(conn, source, params, clock())
             if retry:
                 current.notes.append(f"{source} · Следующий запрос после {retry:%d.%m %H:%M %z}")
-            result = {"jobs": []} if retry else fetch(url, params)
+            result = {"jobs": []} if retry else fetch(provider.url, params)
             if (not isinstance(result, dict) or result.get("success") is False
                     or not isinstance(result.get("jobs"), list)):
                 raise ValueError
             if not retry:
-                current.notes.append(f"{source} · Получено для проверки: {len(result['jobs'][:10])}")
-            for item in result["jobs"][:10]:
+                current.notes.append(f"{source} · Получено для проверки: {len(result['jobs'][:feeds.PAGE_SIZE])}")
+            for item in result["jobs"][:feeds.PAGE_SIZE]:
                 try:
-                    listing = feeds.read_item(source, item, clock())
+                    listing = feeds.read_item(provider, item, clock())
                 except (ValueError, KeyError, TypeError, OSError, OverflowError, AttributeError):
                     current.failed += 1
                     continue

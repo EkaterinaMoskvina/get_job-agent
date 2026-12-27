@@ -3,14 +3,17 @@
 {% block content %}
   <a href="/jobs">← Мои вакансии</a>
   <h1>Поиск удалённых вакансий</h1>
-  <p>Одна страница, до 10 объявлений с каждого сайта.
-    <a href="https://jobicy.com/jobs" rel="noreferrer">Jobicy</a> охватывает последние 7 дней с задержкой в 3 часа.
-    <a href="https://himalayas.app/jobs" rel="noreferrer">Himalayas</a> обновляет ответы раз в час или реже.
+  <p>Одна страница, до {{ page_size }} объявлений с каждого сайта.
+    {% for provider in providers %}
+      <a href="{{ provider.directory }}" rel="noreferrer">{{ provider.name }}</a> {{ provider.coverage }}
+    {% endfor %}
     Одинаковые запросы к сайту можно повторить через час. Сайт может продлить паузу.</p>
   <section class="panel editor" id="collection">
     {% if run %}
-      <p>{{ run.keywords }} · Jobicy — {{ run.geo or "все регионы" }} · Himalayas — {{ run.country or "все страны" }}</p>
-      <h2 role="status">{% if run.stopped %}Поиск остановлен{% elif run.active %}Идёт поиск · {{ ['Jobicy', 'Himalayas'][run.step] }}{% else %}Поиск завершён{% endif %}</h2>
+      <p>{{ run.keywords }}{% for provider in providers %}
+        · {{ provider.name }} — {{ run|attr(provider.location) or provider.default }}
+      {% endfor %}</p>
+      <h2 role="status">{% if run.stopped %}Поиск остановлен{% elif run.active %}Идёт поиск · {{ providers[run.step].name }}{% else %}Поиск завершён{% endif %}</h2>
       <p>Новых: {{ run.added }} · Повторов: {{ run.duplicates }}</p>
       <p>Пропущено: {{ run.skipped }} · Ошибок: {{ run.failed }}</p>
       {% for note in run.notes %}<p>{{ note }}</p>{% endfor %}
@@ -37,8 +40,11 @@
         <p>Сайтам отправятся только слова и фильтры. Не вводи личные данные.
           Если география не важна, оставь оба фильтра пустыми.</p>
         <label>Ключевые слова<input type="text" name="keywords" required minlength="2" maxlength="140" placeholder="data analyst"></label>
-        <label>Регион Jobicy <small>необязательно</small><input type="text" name="geo" placeholder="canada"></label>
-        <label>Страна Himalayas <small>необязательно</small><input type="text" name="country" placeholder="CA"></label>
+        {% for provider in providers %}
+          <label>{{ provider.label }} {{ provider.name }} <small>необязательно</small>
+            <input type="text" name="{{ provider.location }}" placeholder="{{ provider.example }}">
+          </label>
+        {% endfor %}
         <button>Начать поиск</button>
       </form>
     {% endif %}

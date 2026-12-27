@@ -16,7 +16,7 @@
         {% if opening.pay %}<strong class="pay">{{ opening.pay }}</strong>{% endif %}
       </div>
       <p class="ranking">{{ [opening.remote, opening.geography] | select | join(' · ') }}</p>
-      {% if opening.link and opening.source in ("Jobicy", "Himalayas") %}
+      {% if opening.link and opening.source in sources %}
         <small>Источник · <a href="{{ opening.link }}" rel="noreferrer noopener" target="_blank">{{ opening.source }}</a></small>
       {% endif %}
     </article>
