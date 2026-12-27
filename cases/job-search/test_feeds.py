@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError
 
-from testing import page, press
+from testing import advance_feeds, page, press
 
 
 JOBICY = "https://jobicy.com/api/jobs"
@@ -50,7 +50,7 @@ JOB = {
 
 
 def finish(client):
-    return press(client, press(client, start(client), "Продолжить поиск"), "Продолжить поиск")
+    return advance_feeds(client, start(client))
 
 
 def test_two_feeds_repeat_and_cooldown_across_restart(client_factory):
@@ -118,7 +118,7 @@ def test_changed_filters_and_salary_units(client_factory):
     with client_factory(fetch_feed=feed) as client:
         first = finish(client)
         run = press(client, first, "Начать поиск", keywords="analyst")
-        report = press(client, press(client, run, "Продолжить поиск"), "Продолжить поиск")
+        report = advance_feeds(client, run)
         assert "Новых: 2" in report.main.text
         jobs = page(client.get("/jobs"))
         assert "85000–97000 CAD · yearly" in jobs.main.text

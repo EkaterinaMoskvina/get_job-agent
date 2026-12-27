@@ -1,10 +1,8 @@
-from testing import page, press
+from testing import page, press, save_job
 
 
 def compare(client, original):
-    review = press(client, page(client.get("/jobs")), "Проверить вакансию",
-                   source="Telegram", original=original)
-    job = press(client, review, "Сохранить вакансию")
+    job = save_job(client, original)
     return page(client.get(job.find("a", string="Сравнить резюме")["href"]))
 
 

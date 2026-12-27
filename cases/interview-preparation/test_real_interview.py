@@ -2,13 +2,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from testing import page, press
-
-
-def save_job(client, original):
-    review = press(client, page(client.get("/jobs")), "Проверить вакансию",
-                   source="Telegram", original=original)
-    return press(client, review, "Сохранить вакансию")
+from testing import advance_feeds, page, press, save_job
 
 
 def follow(client, scope, label):
@@ -125,7 +119,7 @@ def test_feed_expiry_keeps_the_plan_and_wrapped_negative_evidence(client_factory
               name="Writer", text="Without experience in\nFigma.")
         search = follow(client, page(client.get("/jobs")), "Найти удалённые вакансии")
         started = press(client, search, "Начать поиск", keywords="design")
-        press(client, press(client, started, "Продолжить поиск"), "Продолжить поиск")
+        advance_feeds(client, started)
         job = follow(client, page(client.get("/jobs")), "Designer")
         comparison = follow(client, job, "Сравнить резюме")
         draft = press(client, comparison.article, "Выбрать резюме")
