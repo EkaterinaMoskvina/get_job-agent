@@ -65,7 +65,10 @@ def test_two_feeds_repeat_and_cooldown_across_restart(client_factory):
     with client_factory(fetch_feed=feed, clock=lambda: now) as client:
         result = finish(client)
         assert "Новых: 2" in result.main.text and "Повторов: 1" in result.main.text
-        link = page(client.get("/jobs")).find("a", string="Risk Analyst")
+        listings = page(client.get("/jobs"))
+        assert listings.find("a", href=JOB["guid"], string="Himalayas")
+        assert listings.find("a", href=POST["url"], string="Jobicy")
+        link = listings.find("a", string="Risk Analyst")
         detail = page(client.get(link["href"]))
         assert detail.find("a", href=JOB["applicationLink"])
         assert detail.find("a", href=JOB["guid"])
