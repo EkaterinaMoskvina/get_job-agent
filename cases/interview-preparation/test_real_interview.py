@@ -115,7 +115,8 @@ def test_feed_expiry_keeps_the_plan_and_wrapped_negative_evidence(client_factory
             "guid": "https://himalayas.app/companies/example/jobs/designer",
             "applicationLink": "https://example.org/careers",
             "title": "Designer", "companyName": "Example",
-            "description": "<p>Unique post identifier.</p><p>Requirements: Figma</p>",
+            "description": "<p>Unique post identifier.</p><p>Requirements: Figma</p>"
+                           "<p>Duties: Design bespoke onboarding workflows.</p>",
             "expiryDate": 4070908800,
         }]}
 
@@ -137,6 +138,9 @@ def test_feed_expiry_keeps_the_plan_and_wrapped_negative_evidence(client_factory
         expired = follow(client, page(client.get("/jobs")), "Срок вакансии истёк")
         result = follow(client, expired, "Мой отклик и собеседование")
         assert "Unique post identifier" not in result.text
+        assert "Design bespoke onboarding workflows" not in result.select_one(".plan").text
+        assert "onboarding" in result.select_one(".question").text
+        assert "Without experience in\nFigma." in result.select_one(".answer").text
         assert result.select_one(".question") == plan.select_one(".question")
         assert result.select_one(".cover-letter") == receipt.select_one(".cover-letter")
         assert result.select_one(".resume") == receipt.select_one(".resume")
@@ -146,6 +150,8 @@ def test_feed_expiry_keeps_the_plan_and_wrapped_negative_evidence(client_factory
     "I have never\nbuilt applications using Python.",
     "No experience:\n- SQL.\n- Python in production.",
     "No experience:\n1. SQL.\n2. Python in production.",
+    "No experience\n- SQL.\n- Python in production.",
+    "Нет опыта\n1. SQL.\n2. Python в проектах.",
     "Я никогда\nне писала на Python.",
     "Нет опыта:\n• SQL.\n• Python в проектах.",
 ])
@@ -163,3 +169,13 @@ def test_unedited_submission_keeps_negative_statements_together(client_factory, 
         plan = press(client, receipt, "Отметить приглашение", **MEETING).select_one(".plan")
         assert "Python" in plan.select_one(".missing").text
         assert negative in plan.select_one(".answer").text
+
+
+def test_edited_first_line_is_candidate_evidence(client_factory):
+    with client_factory(clock=lambda: NOW) as client:
+        resume = "Вакансия в банке дала мне опыт SQL."
+        edited = press(client, prepare(client), "Сохранить новую версию", resume=resume)
+        confirm = follow(client, edited, "Проверить отправленную версию")
+        receipt = press(client, confirm, "Я откликнулась")
+        plan = press(client, receipt, "Отметить приглашение", **MEETING).select_one(".plan")
+        assert resume in plan.select_one(".answer").text

@@ -22,6 +22,7 @@ class Opening:
     id: UUID = field(default_factory=uuid4)
     application_link: str = ""
     expired: bool = False
+    from_feed: bool = False
 
 
 LABELS = {
@@ -118,6 +119,9 @@ COLUMNS = ("id, source, original, link, title, employer, duties, requirements, "
            "remote, geography, pay, application_link, expired")
 
 
+READ_COLUMNS = COLUMNS + ", feed_key IS NOT NULL AS from_feed"
+
+
 def expire(conn, now=None):
     # Keep the local ID so application history remains reachable.
     conn.execute("""
@@ -130,13 +134,13 @@ def expire(conn, now=None):
 
 def list_openings(conn) -> list[Opening]:
     expire(conn)
-    rows = conn.execute(f"SELECT {COLUMNS} FROM real_openings ORDER BY created_at DESC, id")
+    rows = conn.execute(f"SELECT {READ_COLUMNS} FROM real_openings ORDER BY created_at DESC, id")
     return [Opening(**row) for row in rows]
 
 
 def get(conn, opening_id: UUID) -> Opening | None:
     expire(conn)
-    row = conn.execute(f"SELECT {COLUMNS} FROM real_openings WHERE id = %s", (opening_id,)).fetchone()
+    row = conn.execute(f"SELECT {READ_COLUMNS} FROM real_openings WHERE id = %s", (opening_id,)).fetchone()
     return Opening(**row) if row else None
 
 

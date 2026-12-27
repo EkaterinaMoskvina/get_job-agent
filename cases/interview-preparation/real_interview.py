@@ -14,14 +14,8 @@ def excerpt(body, wanted):
     return "\n".join(relevant[:3])
 
 
-def topics(opening, draft):
-    # A generated heading can name a technology without describing any experience.
-    lines = draft.resume.splitlines()
-    if lines and lines[0].startswith(("Вакансия", "Application for ")):
-        lines.pop(0)
-    if lines and lines[0].startswith(("В фокусе — ", "Relevant areas — ")):
-        lines.pop(0)
-    body = "\n".join(lines).strip()
+def topics(opening, draft, profile):
+    body = tailoring.candidate_text(opening, profile, draft.resume)
     match = tailoring.compare(opening, BaseResume(draft.resume_id, "", body))
     task, _ = tailoring.supporting_detail(opening, match)
     if not task:
@@ -29,6 +23,10 @@ def topics(opening, draft):
                      if line.strip() and len(line) <= 140), "")
     # Keep practice topics when the source removes an expired listing.
     wanted = dict(tailoring.terms(opening.requirements or tailoring.focus(opening)))
+    if opening.from_feed:
+        # Keep derived practice keywords, not a copy of the provider's listing.
+        keywords = dict(tailoring.terms(task or opening.duties)).values()
+        task = ", ".join(list(keywords)[:4]) or "задачи позиции"
     wanted_words = set(wanted.values())
     missing = [word for word in match.missing if word in wanted_words]
     return {

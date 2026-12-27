@@ -99,8 +99,9 @@ def register_routes(app: FastAPI, connect, templates, clock):
         with connect() as conn:
             opening = lookup(conn, opening_id)
             draft = read(conn, opening_id, version)
+            profile = resumes.find_resume(conn, draft.resume_id)
             if opening.expired or not real_drafts.record_submission(
-                conn, opening_id, version, clock(), real_interview.topics(opening, draft)
+                conn, opening_id, version, clock(), real_interview.topics(opening, draft, profile)
             ):
                 return saved(request, opening_id, None)
         return RedirectResponse(f"/jobs/{opening_id}/submission", status_code=303)

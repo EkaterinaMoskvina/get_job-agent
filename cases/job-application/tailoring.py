@@ -57,16 +57,12 @@ def passages(text):
     while start < len(lines):
         end = start + 1
         if NEGATIVE.search(lines[start]):
+            listing = False
             while end < len(lines) and lines[end].strip():
-                previous = lines[end - 1].rstrip()
-                if LIST_ITEM.match(lines[end]):
-                    if not previous.endswith(":"):
-                        break
-                    while end < len(lines) and LIST_ITEM.match(lines[end]):
-                        end += 1
+                item = bool(LIST_ITEM.match(lines[end]))
+                if lines[end - 1].rstrip().endswith((".", "!", "?")) and not (listing and item):
                     break
-                if previous.endswith((".", "!", "?")):
-                    break
+                listing = listing or item
                 end += 1
         yield "\n".join(lines[start:end])
         start = end
@@ -93,8 +89,9 @@ def emphasize(choice: Comparison) -> str:
     """Promote complete bullets within their original role, never across jobs."""
     lines = choice.profile.text.splitlines(keepends=True)
     evidence = set(choice.evidence)
-    protected = [bool(NEGATIVE.search(part)) for part in passages(choice.profile.text)
-                 for _ in part.split("\n")]
+    protected = []
+    for part in passages(choice.profile.text):
+        protected.extend([bool(NEGATIVE.search(part))] * (part.count("\n") + 1))
     start = 0
     for i, line in enumerate(lines + [""]):
         if (BULLET.match(line) and line.rstrip().endswith((".", "!"))
@@ -130,33 +127,45 @@ def supporting_detail(opening: Opening, choice: Comparison) -> tuple[str, str]:
     return task, detail if overlap(detail) else ""
 
 
-def prepare(opening: Opening, choice: Comparison) -> tuple[str, str]:
+def heading(opening: Opening, choice: Comparison):
     english = not re.search("[а-яё]", opening.original + choice.profile.text, re.I)
     title = opening.title.strip()
     company = opening.employer.strip()
     highlights = ", ".join(choice.shared[:6])
-    task, detail = supporting_detail(opening, choice)
     if english:
         role = f"the {title} role" if title else "the advertised position"
         target = role + (f" at {company}" if company else "")
         heading = f"Application for {target}"
-        letter = f"Hello,\n\nI am applying for {target}."
         if highlights:
             heading += f"\nRelevant areas — {highlights}"
+    else:
+        target = (f" «{title}»" if title else "") + (f" в компании «{company}»" if company else "")
+        heading = f"Вакансия{target}"
+        if highlights:
+            heading += f"\nВ фокусе — {highlights}"
+    return heading + "\n\n", target, english
+
+
+def candidate_text(opening: Opening, profile: BaseResume, resume: str) -> str:
+    prefix, _, _ = heading(opening, compare(opening, profile))
+    return resume.replace("\r\n", "\n").removeprefix(prefix)
+
+
+def prepare(opening: Opening, choice: Comparison) -> tuple[str, str]:
+    prefix, target, english = heading(opening, choice)
+    task, detail = supporting_detail(opening, choice)
+    if english:
+        letter = f"Hello,\n\nI am applying for {target}."
         if task:
             letter += f'\n\nI am interested in the task “{task}”.'
         if detail:
             letter += f"\n\n{detail}"
         letter += "\n\nI would welcome a conversation about your team's priorities. Thank you for your time."
     else:
-        target = (f" «{title}»" if title else "") + (f" в компании «{company}»" if company else "")
-        heading = f"Вакансия{target}"
         letter = f"Здравствуйте!\n\nОткликаюсь на вакансию{target}."
-        if highlights:
-            heading += f"\nВ фокусе — {highlights}"
         if task:
             letter += f"\n\nМеня заинтересовала задача «{task}»."
         if detail:
             letter += f"\n\n{detail}"
         letter += "\n\nПредлагаю обсудить задачи команды на встрече. С удовольствием отвечу на ваши вопросы."
-    return heading + "\n\n" + emphasize(choice), letter
+    return prefix + emphasize(choice), letter
