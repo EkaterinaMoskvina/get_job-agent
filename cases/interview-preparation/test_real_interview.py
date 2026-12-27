@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
 
+import pytest
+
 from testing import page, press
 
 
@@ -138,3 +140,26 @@ def test_feed_expiry_keeps_the_plan_and_wrapped_negative_evidence(client_factory
         assert result.select_one(".question") == plan.select_one(".question")
         assert result.select_one(".cover-letter") == receipt.select_one(".cover-letter")
         assert result.select_one(".resume") == receipt.select_one(".resume")
+
+
+@pytest.mark.parametrize("negative", [
+    "I have never\nbuilt applications using Python.",
+    "No experience:\n- SQL.\n- Python in production.",
+    "No experience:\n1. SQL.\n2. Python in production.",
+    "Я никогда\nне писала на Python.",
+    "Нет опыта:\n• SQL.\n• Python в проектах.",
+])
+def test_unedited_submission_keeps_negative_statements_together(client_factory, negative):
+    with client_factory(clock=lambda: NOW) as client:
+        press(client, page(client.get("/resumes")), "Добавить резюме",
+              name="Developer", text=negative)
+        job = save_job(client, "Developer\nRequirements: Python")
+        comparison = follow(client, job, "Сравнить резюме")
+        assert "Python" in comparison.select_one(".missing").text
+        draft = press(client, comparison.article, "Выбрать резюме")
+        assert negative in draft.select_one("[name=resume]").text
+        assert "Python" not in draft.select_one("[name=letter]").text
+        receipt = press(client, follow(client, draft, "Проверить отправленную версию"), "Я откликнулась")
+        plan = press(client, receipt, "Отметить приглашение", **MEETING).select_one(".plan")
+        assert "Python" in plan.select_one(".missing").text
+        assert negative in plan.select_one(".answer").text

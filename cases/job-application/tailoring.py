@@ -47,19 +47,39 @@ def focus(opening: Opening) -> str:
     return "\n".join(filter(None, fields)) or opening.original or opening.title
 
 
+LIST_ITEM = re.compile(r"^\s*(?:[-•*–]|\d+[.)])\s+")
+
+
+def passages(text):
+    """Keep a denial with its continuation and every item under a negative heading."""
+    lines = text.splitlines()
+    start = 0
+    while start < len(lines):
+        end = start + 1
+        if NEGATIVE.search(lines[start]):
+            while end < len(lines) and lines[end].strip():
+                previous = lines[end - 1].rstrip()
+                if LIST_ITEM.match(lines[end]):
+                    if not previous.endswith(":"):
+                        break
+                    while end < len(lines) and LIST_ITEM.match(lines[end]):
+                        end += 1
+                    break
+                if previous.endswith((".", "!", "?")):
+                    break
+                end += 1
+        yield "\n".join(lines[start:end])
+        start = end
+
+
 def compare(opening: Opening, profile: BaseResume) -> Comparison:
     wanted = {}
     for key, word in terms(focus(opening)):
         wanted.setdefault(key, word)
     found = set()
     evidence = []
-    wrapped = False
-    for line in profile.text.splitlines():
-        negative = NEGATIVE.search(line) or wrapped
-        wrapped = negative and not line.rstrip().endswith((".", "!", "?")) and bool(
-            re.search(r"[:,]$|\b(?:с|в|на|и|не|без|with|in|no|or|and|using)$", line.rstrip(), re.I)
-        )
-        if negative or CONTACT.search(line):
+    for line in passages(profile.text):
+        if NEGATIVE.search(line) or CONTACT.search(line):
             continue
         overlap = wanted.keys() & dict(terms(line)).keys()
         if overlap:
@@ -73,11 +93,13 @@ def emphasize(choice: Comparison) -> str:
     """Promote complete bullets within their original role, never across jobs."""
     lines = choice.profile.text.splitlines(keepends=True)
     evidence = set(choice.evidence)
+    protected = [bool(NEGATIVE.search(part)) for part in passages(choice.profile.text)
+                 for _ in part.split("\n")]
     start = 0
     for i, line in enumerate(lines + [""]):
         if (BULLET.match(line) and line.rstrip().endswith((".", "!"))
                 and not DEPENDENT.match(BULLET.sub("", line))
-                and not NEGATIVE.search(line) and not re.search(r"\b(?:19|20)\d\d\b", line)):
+                and not protected[i] and not re.search(r"\b(?:19|20)\d\d\b", line)):
             continue
         if i - start > 1:
             block = lines[start:i]

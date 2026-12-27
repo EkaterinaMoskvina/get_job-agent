@@ -1,4 +1,3 @@
-import re
 from zoneinfo import ZoneInfo
 
 from cases import tailoring
@@ -8,7 +7,7 @@ from cases.resumes import BaseResume
 
 def excerpt(body, wanted):
     # Keep wrapped statements together, including any leading negation.
-    statements = re.split(r"(?<=[.!?])\n+|\n\s*\n", body)
+    statements = tailoring.passages(body)
     relevant = [text for text in statements if len(text) <= 500
                 and not tailoring.CONTACT.search(text)
                 and wanted.keys() & dict(tailoring.terms(text)).keys()]
