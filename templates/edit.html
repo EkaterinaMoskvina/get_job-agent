@@ -22,7 +22,7 @@
     </label>
     <p>Проверь факты самостоятельно. Новая версия сохранится без проверки источников и потребует твоего одобрения.</p>
     <div class="actions">
-      <button>Сохранить версию {{ draft.version + 1 }}</button>
+      <button>Сохранить версию {{ draft.next_version }}</button>
       <a href="/telegram#review-{{ opening.id }}-{{ draft.version }}">Отменить</a>
     </div>
   </form>

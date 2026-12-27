@@ -1,7 +1,7 @@
 {% from "materials.html" import materials %}
 <article class="panel receipt" id="review-{{ receipt.opening_id }}-{{ receipt.version }}">
   <div class="heading">
-    <strong>Имитация отправки · Версия {{ receipt.version }}</strong>
+    <strong>{{ draft.status_label }} · Версия {{ receipt.version }}</strong>
     <time datetime="{{ receipt.submitted_at.isoformat() }}">{{ receipt.submitted_at.astimezone(utc).strftime("%d.%m.%Y %H:%M:%S UTC") }}</time>
   </div>
   <p class="employer">{{ receipt.employer }}</p>

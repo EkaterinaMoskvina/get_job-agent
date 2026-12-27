@@ -8,16 +8,16 @@
     </div>
     <strong>
       Версия {{ draft.version }} ·
-      {% if outdated %}Устарела{% elif draft.status == "rejected" %}Отклонён{% else %}Ждёт одобрения{% endif %}
+      {{ "Устарела" if outdated else draft.status_label }}
     </strong>
   </div>
   {{ materials(draft, draft.edited, "h3", "/#" ~ opening.id ~ "-") }}
   {% if outdated %}
     <p>Эти кнопки больше не меняют отклик. <a href="#review-{{ opening.id }}-{{ current.version }}">Перейти к версии {{ current.version }}</a></p>
-  {% elif draft.status == "pending" %}
+  {% elif draft.pending %}
     <p>Отправка имитируется. Работодатель ничего не получит.</p>
   {% endif %}
-  {% if draft.status == "pending" or outdated %}
+  {% if draft.pending or outdated %}
     {% set path = "/drafts/" ~ draft.draft_id ~ "/" ~ draft.version %}
     <div class="actions">
       <form method="post" action="{{ path }}/approve">

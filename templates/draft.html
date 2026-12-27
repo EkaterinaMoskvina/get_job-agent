@@ -1,11 +1,11 @@
 {% from "materials.html" import materials %}
 <section class="draft" id="draft-{{ opening.id }}">
   <div class="heading">
-    <h3>{{ "Отклик" if draft.status == "submitted" else "Черновик отклика" }} · Версия {{ draft.version }}</h3>
-    {% if draft.status == "submitted" %}
-      <a href="/telegram#review-{{ opening.id }}-{{ draft.version }}">Имитация отправки · Посмотреть квитанцию</a>
+    <h3>{{ "Отклик" if draft.submitted else "Черновик отклика" }} · Версия {{ draft.version }}</h3>
+    {% if draft.submitted %}
+      <a href="/telegram#review-{{ opening.id }}-{{ draft.version }}">{{ draft.status_label }} · Посмотреть квитанцию</a>
     {% else %}
-      <strong>{{ "Отклонён" if draft.status == "rejected" else "Ждёт одобрения" }}</strong>
+      <strong>{{ draft.status_label }}</strong>
     {% endif %}
   </div>
   <p>{{ opening.employer }} · {{ opening.title }}</p>
@@ -19,7 +19,7 @@
       <li id="{{ opening.id }}-{{ key }}">{{ entry.text }}</li>
     {% endfor %}
   </ul>
-  {% if draft.status == "pending" %}
+  {% if draft.pending %}
     <a class="button" href="/telegram#review-{{ opening.id }}-{{ draft.version }}">Проверить в Telegram</a>
   {% endif %}
 </section>

@@ -162,10 +162,12 @@ def create_app(
         draft_id: UUID, version: int, resume: str = Form(), cover_letter: str = Form()
     ):
         with connect() as conn:
-            opening_id = application.revise(conn, draft_id, version, resume, cover_letter)
-            if opening_id:
-                channel(conn, messages.Message("review", opening_id, version + 1))
-        return review_result(draft_id, opening_id, version + 1)
+            saved = application.revise(conn, draft_id, version, resume, cover_letter)
+            if not saved:
+                return review_result(draft_id, None, version)
+            opening_id, saved_version = saved
+            channel(conn, messages.Message("review", opening_id, saved_version))
+        return review_result(draft_id, opening_id, saved_version)
 
     @app.post("/drafts/{draft_id}/{version}/reject")
     def reject(draft_id: UUID, version: int):

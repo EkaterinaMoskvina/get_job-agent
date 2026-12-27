@@ -21,6 +21,26 @@ class Draft:
     letter_entry: str
 
     @property
+    def next_version(self) -> int:
+        return self.version + 1
+
+    @property
+    def pending(self) -> bool:
+        return self.status == "pending"
+
+    @property
+    def submitted(self) -> bool:
+        return self.status == "submitted"
+
+    @property
+    def status_label(self) -> str:
+        if self.pending:
+            return "Ждёт одобрения"
+        if self.submitted:
+            return "Имитация отправки"
+        return "Отклонён"
+
+    @property
     def edited(self) -> bool:
         # Only the initial version is generated.
         return self.version > 1
@@ -151,23 +171,23 @@ def lock_current(conn: Connection, draft_id: UUID, version: int) -> Draft | None
         SELECT * FROM drafts JOIN draft_versions USING (opening_id)
         WHERE draft_id = %s ORDER BY version DESC LIMIT 1
     """, (draft_id,)).fetchone()
-    if row["status"] != "pending" or row["version"] != version:
-        return None
-    return Draft(**row)
+    draft = Draft(**row)
+    return draft if draft.pending and draft.version == version else None
 
 
 def revise(
     conn: Connection, draft_id: UUID, version: int, resume: str, cover_letter: str
-) -> str | None:
+) -> tuple[str, int] | None:
     draft = lock_current(conn, draft_id, version)
     if not draft:
         return None
+    saved_version = draft.next_version
     conn.execute("""
         INSERT INTO draft_versions (
             opening_id, version, resume, cover_letter, resume_entry, letter_entry
         ) VALUES (%s, %s, %s, %s, '', '')
-    """, (draft.opening_id, version + 1, resume, cover_letter))
-    return draft.opening_id
+    """, (draft.opening_id, saved_version, resume, cover_letter))
+    return draft.opening_id, saved_version
 
 
 def reject(conn: Connection, draft_id: UUID, version: int) -> str | None:
