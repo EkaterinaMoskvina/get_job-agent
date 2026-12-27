@@ -140,3 +140,20 @@ def test_invalid_filters_and_provider_backoff(client_factory):
         other = press(client, first, "Начать поиск", keywords="tester")
         paused = press(client, other, "Продолжить поиск")
         assert "Jobicy · Следующий запрос" in paused.main.text
+
+
+def test_explicit_work_arrangements_override_remote_feed(client_factory):
+    def feed(url, params):
+        if url == JOBICY:
+            return {"jobs": [dict(POST, jobDescription="Work format: Office")]}
+        return {"jobs": [
+            dict(JOB, description="This role is 100% onsite."),
+            dict(JOB, guid=JOB["guid"] + "-remote", title="Remote Analyst",
+                 description="No hybrid work. Fully remote."),
+        ]}
+
+    with client_factory(fetch_feed=feed) as client:
+        report = finish(client)
+        assert "Пропущено: 2" in report.main.text
+        listings = page(client.get("/jobs"))
+        assert [a.text for a in listings.select("article h2 a")] == ["Remote Analyst"]

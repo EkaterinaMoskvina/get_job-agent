@@ -70,10 +70,18 @@ def fetch(url, params):
             context.dispose()
 
 
+NEGATED_FORMAT = re.compile(
+    r"\b(?:(?:no|not|without)\s+(?:hybrid|on[- ]?site)|(?:не|без)\s+гибрид\w*)\b", re.I,
+)
 NON_REMOTE = re.compile(
-    r"\b(hybrid|on[- ]?site (only|required)|in[- ]office only|not (?:fully )?remote|"
+    r"\b(hybrid|on[- ]?site|in[- ]office only|not (?:fully )?remote|"
     r"office attendance required|гибрид\w*|только в офисе)\b", re.I,
 )
+
+
+def requires_office(text, work_format):
+    return (work_format.casefold().rstrip(".") in {"офис", "office", "in-office"}
+            or NON_REMOTE.search(NEGATED_FORMAT.sub("", text)))
 
 
 def salary(item, source):
@@ -124,7 +132,7 @@ def read_item(source, item, now):
         raise ValueError
     text = BeautifulSoup(description, "html.parser").get_text("\n", strip=True)
     parsed = openings.extract(text)
-    if NON_REMOTE.search(title + "\n" + text) or parsed.get("remote", "").lower() in ("офис", "on-site"):
+    if requires_office(title + "\n" + text, parsed.get("remote", "")):
         return None
     opening = openings.Opening(
         source, text, link, title, item.get("companyName") or "", parsed.get("duties", ""),
