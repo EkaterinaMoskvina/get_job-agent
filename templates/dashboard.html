@@ -17,6 +17,9 @@
       <button>Подтвердить сброс</button>
     </form>
   </details>
+  {% if invitation_expired %}
+    <p class="warning" role="alert">Приглашение не сохранено. Отклик из этой формы больше недоступен.</p>
+  {% endif %}
   {% if not openings %}
     <section class="panel intro">
       <div>

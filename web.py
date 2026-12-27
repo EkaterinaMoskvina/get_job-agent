@@ -57,7 +57,9 @@ def create_app(
     def dashboard(request: Request):
         return show_dashboard(request)
 
-    def show_dashboard(request: Request, invitation_error=None, reset_expired=False):
+    def show_dashboard(
+        request: Request, invitation_error=None, *, reset_expired=False, invitation_expired=False,
+    ):
         with connect() as conn:
             items = search.openings(conn)
             drafts = application.current_drafts(conn)
@@ -66,6 +68,7 @@ def create_app(
         return templates.TemplateResponse(request, "dashboard.html", {
             "reset_token": reset_token,
             "reset_expired": reset_expired,
+            "invitation_expired": invitation_expired,
             "plans": plans,
             "zones": interview.ZONES,
             "error": invitation_error,
@@ -93,16 +96,17 @@ def create_app(
         reset_token = secrets.token_urlsafe()
         return RedirectResponse("/", status_code=303)
 
-    @app.post("/openings/{opening_id}/invitation")
+    @app.post("/drafts/{draft_id}/invitation")
     def invitation(
-        request: Request, opening_id: str,
+        request: Request, draft_id: UUID,
         date: str = Form(""), time: str = Form(""), zone: str = Form(""),
     ):
         try:
             with connect() as conn:
-                submission = application.submissions(conn).get(opening_id)
+                submission = application.submission_for_draft(conn, draft_id)
                 if not submission:
-                    raise HTTPException(404, "Отправленный отклик не найден")
+                    return show_dashboard(request, invitation_expired=True)
+                opening_id = submission.opening_id
                 opening = search.find_opening(conn, opening_id)
                 interview.invite(conn, opening, submission, date, time, zone, clock(), generate_plan)
         except evidence.InvalidCitation as error:

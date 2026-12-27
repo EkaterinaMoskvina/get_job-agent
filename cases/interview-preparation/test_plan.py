@@ -4,7 +4,7 @@ import pytest
 
 from cases.evidence import Claim
 from cases.interview import Practice
-from testing import page
+from testing import page, press
 
 
 def submit(client, opening_id="northwind"):
@@ -32,9 +32,21 @@ NOW = datetime(2026, 12, 26, 13, 30, tzinfo=timezone.utc)
 
 
 def invite(client, dashboard, **changes):
-    form = dashboard.select_one("form.invitation")
     data = {"date": "2026-12-27", "time": "17:45", "zone": "Europe/Moscow"}
-    return page(client.request(form["method"], form["action"], data=data | changes))
+    return press(client, dashboard, "Отметить приглашение", **(data | changes))
+
+
+def test_invitation_from_before_reset_cannot_schedule_a_new_interview(client_factory):
+    with client_factory(clock=lambda: NOW) as client:
+        previous, _ = submit(client)
+        press(client, previous, "Подтвердить сброс")
+        current, _ = submit(client)
+
+        stale = invite(client, previous)
+        assert not stale.select(".plan")
+        assert "Приглашение не сохранено" in stale.select_one("[role=alert]").text
+        plan, = invite(client, current, date="2026-12-29").select(".plan")
+        assert "29.12.2026 17:45" in plan.time.text
 
 
 def test_plan_for_submitted_resume_prioritizes_implementation(client_factory):

@@ -211,3 +211,11 @@ def simulate_delivery(conn: Connection, submission: Submission) -> None:
 def submissions(conn: Connection) -> dict[str, Submission]:
     rows = conn.execute("SELECT * FROM submissions")
     return {row["opening_id"]: Submission(**row) for row in rows}
+
+
+def submission_for_draft(conn: Connection, draft_id: UUID) -> Submission | None:
+    row = conn.execute("""
+        SELECT submissions.* FROM submissions JOIN drafts USING (opening_id)
+        WHERE draft_id = %s
+    """, (draft_id,)).fetchone()
+    return Submission(**row) if row else None

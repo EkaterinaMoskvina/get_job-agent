@@ -1,16 +1,6 @@
 from datetime import datetime, timezone
 
-from testing import page
-
-
-def press(client, scope, label, **fields):
-    button = scope.find("button", string=label)
-    assert button, f"Missing button: {label}"
-    form = button.find_parent("form")
-    data = {field["name"]: field.get("value", "") for field in form.select("input[name]")}
-    data.update({field["name"]: field.text for field in form.select("textarea[name]")})
-    assert fields.keys() <= data.keys()
-    return page(client.request(form["method"], form["action"], data=data | fields))
+from testing import page, press
 
 
 def step_1_reset_and_search(client):
