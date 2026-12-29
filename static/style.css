@@ -195,3 +195,17 @@ dd { margin-top: .3rem; }
   .intro svg { max-width: 10rem; }
   .heading { align-items: flex-start; }
 }
+
+.editor input:is([type=text], [type=url], [type=file]) {
+  display: block;
+  width: 100%;
+  margin-top: .5rem;
+  font-weight: 400;
+  color: var(--ink);
+}
+.editor label { min-width: 0; }
+.job-source { align-self: start; }
+.job-source textarea { background: #f4f6fb; }
+@media (max-width: 720px) {
+  nav { gap: 0 1rem; }
+}

@@ -14,3 +14,14 @@ def press(client, scope, label, **fields):
     data.update({field["name"]: field.text for field in form.select("textarea[name]")})
     assert fields.keys() <= data.keys()
     return page(client.request(form["method"], form["action"], data=data | fields))
+
+
+def save_job(client, original):
+    review = press(client, page(client.get("/jobs")), "Проверить вакансию",
+                   source="Telegram", original=original)
+    return press(client, review, "Сохранить вакансию")
+
+
+def advance_feeds(client, started):
+    progress = press(client, started, "Продолжить поиск")
+    return press(client, progress, "Продолжить поиск")

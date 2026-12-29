@@ -65,10 +65,9 @@ def prepared_practice(opening: Opening, submission: Submission) -> Practice:
 
 
 @dataclass(frozen=True)
-class Plan:
+class Schedule:
     starts_at: datetime
     zone: str
-    practice: Practice
 
     def remaining(self, now: datetime) -> str:
         seconds = (self.starts_at.astimezone(timezone.utc) - now).total_seconds()
@@ -78,6 +77,11 @@ class Plan:
         days, rest = divmod(minutes, 1440)
         hours, minutes = divmod(rest, 60)
         return (f"{days} дн. " if days else "") + f"{hours} ч {minutes} мин"
+
+
+@dataclass(frozen=True)
+class Plan(Schedule):
+    practice: Practice
 
 
 def priorities(opening: Opening) -> dict[str, Support]:

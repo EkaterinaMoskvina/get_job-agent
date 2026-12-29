@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Поиск удалённых вакансий{% endblock %}
+{% block content %}
+  <a href="/jobs">← Мои вакансии</a>
+  <h1>Поиск удалённых вакансий</h1>
+  <p>Одна страница, до {{ page_size }} объявлений с каждого сайта.
+    {% for provider in providers %}
+      <a href="{{ provider.directory }}" rel="noreferrer">{{ provider.name }}</a> {{ provider.coverage }}
+    {% endfor %}
+    Одинаковые запросы к сайту можно повторить через час. Сайт может продлить паузу.</p>
+  <section class="panel editor" id="collection">
+    {% if run %}
+      <p>{{ run.keywords }}{% for provider in providers %}
+        · {{ provider.name }} — {{ run|attr(provider.location) or provider.default }}
+      {% endfor %}</p>
+      <h2 role="status">{% if run.stopped %}Поиск остановлен{% elif run.active %}Идёт поиск · {{ providers[run.step].name }}{% else %}Поиск завершён{% endif %}</h2>
+      <p>Новых: {{ run.added }} · Повторов: {{ run.duplicates }}</p>
+      <p>Пропущено: {{ run.skipped }} · Ошибок: {{ run.failed }}</p>
+      {% for note in run.notes %}<p>{{ note }}</p>{% endfor %}
+      <a href="/jobs">Открыть сохранённые вакансии</a>
+      {% if run.active %}
+        <p>Оставь страницу открытой. Если поиск прервался, нажми «Продолжить поиск».
+          При остановке уже отправленный запрос может завершиться. Сохранённые вакансии останутся.</p>
+        <form method="post" action="/jobs/find/stop">
+          <input type="hidden" name="token" value="{{ run.token }}">
+          <button>Остановить поиск</button>
+        </form>
+        <form method="post" action="/jobs/find/next"
+              {% if advance %}hx-post="/jobs/find/next" hx-target="#collection" hx-select="#collection"
+              hx-swap="outerHTML" hx-trigger="load delay:1s, submit"{% endif %}>
+          <input type="hidden" name="token" value="{{ run.token }}">
+          <input type="hidden" name="step" value="{{ run.step }}">
+          <button>Продолжить поиск</button>
+        </form>
+      {% endif %}
+    {% endif %}
+    {% if not run or not run.active %}
+      <form class="editor" method="post" action="/jobs/find">
+        {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+        <p>Сайтам отправятся только слова и фильтры. Не вводи личные данные.
+          Если география не важна, оставь оба фильтра пустыми.</p>
+        <label>Ключевые слова<input type="text" name="keywords" required minlength="2" maxlength="140" placeholder="data analyst"></label>
+        {% for provider in providers %}
+          <label>{{ provider.label }} {{ provider.name }} <small>необязательно</small>
+            <input type="text" name="{{ provider.location }}" placeholder="{{ provider.example }}">
+          </label>
+        {% endfor %}
+        <button>Начать поиск</button>
+      </form>
+    {% endif %}
+  </section>
+  <p>Поиск пропускает закрытые вакансии и явные признаки офисной или гибридной работы.
+    Перед откликом сверь актуальность и ограничения по месту работы с объявлением.</p>
+{% endblock %}

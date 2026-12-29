@@ -18,10 +18,12 @@
         Get Job
       </a>
       <nav aria-label="Основное меню">
-        <a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Вакансии</a>
+        <a href="/jobs" {% if request.url.path.startswith("/jobs") %}aria-current="page"{% endif %}>Мои вакансии</a>
+        <a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Демо</a>
         <a href="/telegram" {% if request.url.path == "/telegram" %}aria-current="page"{% endif %}>Telegram</a>
+        <a href="/resumes" {% if request.url.path.startswith("/resumes") %}aria-current="page"{% endif %}>Резюме</a>
       </nav>
-      <span class="demo">Локальное демо</span>
+      <span class="demo">{% if request.url.path in ("/", "/telegram") %}Локальное демо{% else %}На этом компьютере{% endif %}</span>
     </div>
   </header>
   <main class="wrap">{% block content %}{% endblock %}</main>

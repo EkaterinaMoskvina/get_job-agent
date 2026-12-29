@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Сравнение резюме{% endblock %}
+{% block content %}
+  <a href="/jobs/{{ opening.id }}">← {{ opening.title or "Вакансия" }}</a>
+  <div class="heading">
+    <h1>Сравнение резюме</h1>
+    <a class="button secondary" href="/resumes">Добавить резюме</a>
+  </div>
+  {% if latest %}
+    <a class="button" href="/jobs/{{ opening.id }}/drafts/{{ latest }}">Открыть черновик · версия {{ latest }}</a>
+    {% if not opening.expired %}<p>Выбор профиля создаст новую версию. Предыдущие варианты останутся в истории.</p>{% endif %}
+  {% endif %}
+  {% if opening.expired %}
+    <p>Срок вакансии истёк. Создание новых версий недоступно.</p>
+  {% else %}
+    <section class="panel editor">
+      <h2>С чем сравниваем</h2>
+      <p class="resume">{{ focus|truncate(800) }}</p>
+      {% if focus|length > 800 %}
+        <details>
+          <summary>Полный текст для сравнения</summary>
+          <p class="resume">{{ focus }}</p>
+        </details>
+      {% endif %}
+      <p>Выше профили, где больше разных слов из этого текста. Пропускаем частые слова и строки
+        с явным отрицанием. Смысл фраз, стаж и уровень владения проверь самостоятельно.
+        Отсутствие совпадений ничего не говорит о твоих навыках.</p>
+    </section>
+    {% for choice in choices %}
+      <article class="panel editor">
+        <div class="heading">
+          <h2>{{ choice.profile.name }}</h2>
+          {% if choice.shared and (choices|length == 1 or choices[0].shared|length > choices[1].shared|length) and loop.first %}
+            <strong>Рекомендация</strong>
+          {% endif %}
+        </div>
+        <dl class="requirements">
+          <div><dt>Совпадения · {{ choice.shared|length }}</dt>
+            <dd class="supported">{{ choice.shared[:15]|join(", ") or "Нет совпадений" }}</dd></div>
+          <div><dt>Без подтверждения</dt>
+            <dd class="missing">{{ choice.missing[:15]|join(", ") or "Проверь требования по исходному тексту" }}{% if choice.missing|length > 15 %}…{% endif %}</dd></div>
+        </dl>
+        {% if choice.evidence %}
+          <ul class="evidence">{% for line in choice.evidence[:5] %}<li>{{ line }}</li>{% endfor %}</ul>
+        {% endif %}
+        {% if choice.shared|length > 15 or choice.missing|length > 15 or choice.evidence|length > 5 %}
+          <details>
+            <summary>Все слова и строки сравнения</summary>
+            {% if choice.shared %}<p class="supported">Совпадения · {{ choice.shared|join(", ") }}</p>{% endif %}
+            {% if choice.missing %}<p class="missing">Без подтверждения · {{ choice.missing|join(", ") }}</p>{% endif %}
+            <ul class="evidence">{% for line in choice.evidence %}<li>{{ line }}</li>{% endfor %}</ul>
+          </details>
+        {% endif %}
+        <details>
+          <summary>Посмотреть исходное резюме</summary>
+          <p class="resume">{{ choice.profile.text }}</p>
+        </details>
+        <form method="post" action="/jobs/{{ opening.id }}/drafts">
+          <input type="hidden" name="resume_id" value="{{ choice.profile.id }}">
+          <input type="hidden" name="expected" value="{{ latest }}">
+          <button>Выбрать резюме</button>
+        </form>
+      </article>
+    {% else %}
+      <p>Добавь хотя бы одно резюме и вернись к этой вакансии.</p>
+    {% endfor %}
+  {% endif %}
+{% endblock %}

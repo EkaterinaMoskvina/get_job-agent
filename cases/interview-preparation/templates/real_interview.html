@@ -1,0 +1,58 @@
+{% if plan %}
+  <div class="plan">
+    {% set topics = draft.topics %}
+    <div class="heading">
+      <div>
+        {% if not opening.expired %}
+          <p class="employer">{{ [opening.title, opening.employer]|select|join(" · ") }}</p>
+        {% endif %}
+        <h2>План подготовки к собеседованию</h2>
+      </div>
+      <div class="schedule">
+        <time datetime="{{ plan.starts_at.isoformat() }}">{{ plan.starts_at.strftime("%d.%m.%Y %H:%M") }} · {{ plan.zone }}</time>
+        {% if plan.starts_at > now %}
+          <p>Осталось <strong class="remaining">{{ plan.remaining(now) }}</strong></p>
+        {% else %}
+          <p>Время собеседования наступило</p>
+        {% endif %}
+      </div>
+    </div>
+    <h3>Приоритеты подготовки · Версия {{ draft.version }}</h3>
+    {% if urgent %}
+      <p>Начни с короткого устного ответа по теме «{{ topics.task }}». Затем подготовь один вопрос работодателю.</p>
+    {% else %}
+      <p>Сначала разбери задачу «{{ topics.task }}» на примере. На следующей репетиции ответь без подсказок.</p>
+    {% endif %}
+    {% if topics.missing %}
+      <p class="missing">Без подтверждения в отправленном резюме — {{ topics.missing }}. Уточни, какой уровень нужен. Совпадения слов не показывают уровень навыка.</p>
+    {% endif %}
+    <section class="question">
+      <h4>Прогноз · Что могут спросить</h4>
+      <p>Как бы ты подошла к задаче «{{ topics.task }}»? {% if topics.shared %}Что из твоего резюме по теме «{{ topics.shared }}» здесь применимо?{% else %}Что потребуется уточнить перед началом?{% endif %}</p>
+    </section>
+    <section class="exercise">
+      <h4>Упражнение</h4>
+      <p>Возьми «{{ topics.task }}». За две минуты назови исходные данные, первый шаг и способ проверить результат.
+         {% if topics.shared %}Объясни, пригодится ли здесь что-то из перечисленного в резюме по теме «{{ topics.shared }}».{% endif %}</p>
+    </section>
+    <section class="answer">
+      <h4>Пример ответа</h4>
+      {% if topics.evidence %}
+        <p class="resume">В моём резюме есть такая запись — «{{ topics.evidence }}»</p>
+      {% endif %}
+      <p>Для задачи «{{ topics.task }}» я бы сначала уточнила критерий успеха и разобрала один пример вместе с командой.
+        {% if topics.missing %}В моём резюме нет подтверждения по теме «{{ topics.missing }}». Что из этого понадобится в первую неделю?{% endif %}</p>
+    </section>
+  </div>
+{% else %}
+  <h2>Приглашение на собеседование</h2>
+  <p>Внеси дату встречи из приглашения. Уведомления о получении отклика недостаточно. Сохранить можно одну встречу без изменения даты.</p>
+  {% if error %}<p role="alert" class="warning">{{ error }}</p>{% endif %}
+  <form class="invitation" method="post" action="{{ job }}/invitation#interview">
+    <label>Дата<input type="date" name="date" value="{{ entered.date }}" required></label>
+    <label>Время<input type="time" name="time" value="{{ entered.time }}" required></label>
+    <label>Часовой пояс<input name="zone" list="zones" value="{{ entered.zone | default('Europe/Moscow') }}" required></label>
+    <button>Отметить приглашение</button>
+    <datalist id="zones">{% for zone in zones %}<option value="{{ zone }}"></option>{% endfor %}</datalist>
+  </form>
+{% endif %}

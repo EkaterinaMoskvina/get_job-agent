@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Мои резюме{% endblock %}
+{% block content %}
+  <h1>Мои резюме <span class="count">{{ entries|length }}</span></h1>
+  <p>Каждое базовое резюме хранится отдельно на этом компьютере. Сброс демо их не удалит.</p>
+  {% if errors %}
+    <section class="panel warning" role="alert">
+      <h2>Резюме не добавлены</h2>
+      <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+  <div class="materials">
+    <section class="panel">
+      <form class="editor" method="post" action="/resumes/upload" enctype="multipart/form-data">
+        <h2>Загрузить документы</h2>
+        <label>Текстовый PDF, DOCX или TXT в UTF-8
+          <input type="file" name="files" multiple required accept=".pdf,.docx,.txt">
+        </label>
+        <label>Название профиля для одного файла
+          <input type="text" name="name" maxlength="120" placeholder="По умолчанию — имя файла">
+        </label>
+        <p>До 10 файлов по 5 МБ, всего до 20 МБ. Каждый станет отдельным профилем с именем файла. Сохраним только название и текст. Проверь его после загрузки.</p>
+        <button>Загрузить файлы</button>
+      </form>
+    </section>
+    <section class="panel">
+      <form class="editor" method="post" action="/resumes">
+        <h2>Вставить текст</h2>
+        <label>Название профиля
+          <input type="text" name="name" maxlength="120" value="{{ name }}" required placeholder="Например, аналитик">
+        </label>
+        <label>Текст резюме
+          <textarea name="text" rows="5" maxlength="100000" required>{{ text }}</textarea>
+        </label>
+        <button>Добавить резюме</button>
+      </form>
+    </section>
+  </div>
+  {% if entries %}
+    <h2>Сохранённые профили</h2>
+    {% for entry in entries %}
+      <article class="panel" id="resume-{{ entry.id }}">
+        <h3>{{ entry.name }}</h3>
+        <p class="resume">{{ entry.text }}</p>
+      </article>
+    {% endfor %}
+  {% endif %}
+{% endblock %}
